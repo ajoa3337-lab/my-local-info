@@ -65,7 +65,7 @@ function EventCard({ item }: { item: LocalInfoItem }) {
 
   return (
     <Link
-      href={`/info/${item.id}`}
+      href="/blog"
       className="group flex h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_4px_16px_-6px_rgba(15,41,74,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-[0_12px_28px_-10px_rgba(2,132,199,0.22)]"
     >
       {/* 왼쪽 날짜 박스 */}
@@ -124,7 +124,7 @@ function EventCard({ item }: { item: LocalInfoItem }) {
 function BenefitCard({ item }: { item: LocalInfoItem }) {
   return (
     <Link
-      href={`/info/${item.id}`}
+      href="/blog"
       className="group flex h-full flex-col justify-between gap-3 rounded-2xl border-2 border-[#03C75A] bg-white p-4 shadow-[0_4px_16px_-6px_rgba(3,199,90,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(3,199,90,0.28)] sm:p-4.5"
     >
       <div className="min-w-0">
@@ -266,6 +266,12 @@ export default function Home() {
                 {benefits.length}
               </span>
             </a>
+            <Link
+              href="/blog"
+              className="border-b-2 border-transparent py-2.5 text-slate-500 transition-colors hover:text-sky-700"
+            >
+              블로그
+            </Link>
           </div>
           <span className="hidden text-[11px] font-medium text-slate-400 tabular-nums sm:inline">
             업데이트 {data.lastUpdated.replaceAll("-", ".")}
