@@ -1,7 +1,7 @@
 {
   "region": "성남시",
   "source": "공공데이터포털 (data.go.kr)",
-  "lastUpdated": "2026-12-29T20:15:56+09:00",
+  "lastUpdated": "2026-12-30T07:28:02+09:00",
   "items": [
     {
       "id": "event-1",
@@ -106,6 +106,17 @@
       "target": "사회적 약자(연령, 장애, 빈곤, 교육정도 등)에 해당하는 해양사고관련자",
       "summary": "해양사고를 입은 사회적 약자에게 국선 심판변론인 선정 및 법률자문 지원",
       "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=547098&bnefType=all&svcId=119200000007"
+    },
+    {
+      "id": 504784,
+      "name": "옵서버 승선경비 지원",
+      "category": "혜택",
+      "startDate": "2026-12-30",
+      "endDate": "상시",
+      "location": "해양수산부",
+      "target": "옵서버를 승선시킨 원양선사",
+      "summary": "옵서버를 승선시킨 원양선사에 승선경비 및 활동 등을 지원",
+      "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=504784&bnefType=all&svcId=119200000008"
     }
   ]
 }
