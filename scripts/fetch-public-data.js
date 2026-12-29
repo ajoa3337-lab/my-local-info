@@ -101,14 +101,27 @@ startDate가 없으면 오늘 날짜, endDate가 없으면 '상시'로 넣어.
 ${JSON.stringify(rawItem, null, 2)}`;
 
   const url = `${GEMINI_ENDPOINT}?key=${encodeURIComponent(geminiApiKey)}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" },
-    }),
-  });
+  let response;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json" },
+      }),
+    });
+
+    if (response.ok) break;
+    if ((response.status === 503 || response.status === 429) && attempt < 3) {
+      console.log(
+        `Gemini API 일시 혼잡(HTTP ${response.status}), ${attempt * 3}초 후 재시도 (${attempt}/3)...`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
+      continue;
+    }
+    break;
+  }
 
   if (!response.ok) {
     const errorBody = await response.text().catch(() => "");
