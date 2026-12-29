@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  verification: {
+    google: "QjheDoW4kVjlm3m-Bh1fB1YeP7jg01LXIWpXtmvpggo",
+  },
   openGraph: {
     type: "website",
     locale: "ko_KR",
