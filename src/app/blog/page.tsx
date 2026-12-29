@@ -11,6 +11,24 @@ export const metadata: Metadata = {
   title: "블로그 | ajoa 소식통",
   description:
     "성남시·경기도 행사, 축제, 지원금 및 생활 정보를 알기 쉽게 정리한 블로그입니다.",
+  alternates: {
+    canonical: "/blog/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: "ajoa 소식통",
+    title: "블로그 | ajoa 소식통",
+    description:
+      "성남시·경기도 행사, 축제, 지원금 및 생활 정보를 알기 쉽게 정리한 블로그입니다.",
+    url: "/blog/",
+  },
+  twitter: {
+    card: "summary",
+    title: "블로그 | ajoa 소식통",
+    description:
+      "성남시·경기도 행사, 축제, 지원금 및 생활 정보를 알기 쉽게 정리한 블로그입니다.",
+  },
 };
 
 export default function BlogListPage() {

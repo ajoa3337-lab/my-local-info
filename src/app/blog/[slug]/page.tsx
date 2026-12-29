@@ -42,9 +42,29 @@ export async function generateMetadata({
     return { title: "글을 찾을 수 없습니다 | ajoa 소식통" };
   }
 
+  const pageTitle = `${post.title} | ajoa 소식통`;
+  const pageUrl = `/blog/${slug}/`;
+
   return {
-    title: `${post.title} | ajoa 소식통`,
+    title: pageTitle,
     description: post.summary,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      type: "article",
+      locale: "ko_KR",
+      siteName: "ajoa 소식통",
+      title: pageTitle,
+      description: post.summary,
+      url: pageUrl,
+      ...(post.date ? { publishedTime: post.date } : {}),
+    },
+    twitter: {
+      card: "summary",
+      title: pageTitle,
+      description: post.summary,
+    },
   };
 }
 
