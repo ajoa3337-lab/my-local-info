@@ -17,6 +17,12 @@ function getTodayDateString() {
   return kst.toISOString().slice(0, 10);
 }
 
+function getNowKSTIso() {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  return `${kst.toISOString().slice(0, 19)}+09:00`;
+}
+
 function buildServiceKeyParam(rawKey) {
   // 이미 인코딩된 인증키(% 포함)라면 중복 인코딩하지 않음
   return rawKey.includes("%") ? rawKey : encodeURIComponent(rawKey);
@@ -230,7 +236,7 @@ async function main() {
   if (isObjectFormat) {
     const updatedData = {
       ...parsedFile,
-      lastUpdated: today,
+      lastUpdated: getNowKSTIso(),
       items: [...existingItems, finalItem],
     };
     fs.writeFileSync(

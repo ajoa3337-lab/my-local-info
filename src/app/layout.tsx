@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "우리 동네 소식통 | 성남시 생활 정보",
+  title: "ajoa 소식통 | 성남시 생활 정보",
   description:
-    "성남시와 경기도의 행사·축제 소식과 지원금·혜택 정보를 한눈에 확인하는 우리 동네 생활 정보 블로그입니다.",
+    "성남시와 경기도의 지원금·혜택 정보와 행사·축제 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
 };
 
 export default function RootLayout({
@@ -21,7 +21,7 @@ export default function RootLayout({
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
       </head>
-      <body className="min-h-full bg-[#F5F6F8] text-[#222222]">
+      <body className="min-h-full bg-[#F5F7F8] text-[#1F2933]">
         {children}
       </body>
     </html>

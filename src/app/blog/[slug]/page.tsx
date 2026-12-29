@@ -3,8 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getLocalInfoData } from "@/lib/local-info";
-import { getAllPosts, getPostBySlug } from "@/lib/posts";
+import {
+  formatUpdatedAt,
+  getLocalInfoData,
+  getTodayKST,
+} from "@/lib/local-info";
+import { getAllPosts, getPostBySlug, isPostOutdated } from "@/lib/posts";
 
 export const dynamicParams = false;
 
@@ -29,17 +33,17 @@ export async function generateMetadata({
   const { slug } = await params;
 
   if (slug === PLACEHOLDER_SLUG) {
-    return { title: "글을 찾을 수 없습니다 | 우리 동네 소식통" };
+    return { title: "글을 찾을 수 없습니다 | ajoa 소식통" };
   }
 
   const post = getPostBySlug(slug);
 
   if (!post) {
-    return { title: "글을 찾을 수 없습니다 | 우리 동네 소식통" };
+    return { title: "글을 찾을 수 없습니다 | ajoa 소식통" };
   }
 
   return {
-    title: `${post.title} | 우리 동네 소식통`,
+    title: `${post.title} | ajoa 소식통`,
     description: post.summary,
   };
 }
@@ -57,26 +61,29 @@ export default async function BlogPostPage({
 
   const data = getLocalInfoData();
   const post = getPostBySlug(slug);
+  const updatedText = formatUpdatedAt(data.lastUpdated);
 
   if (!post) {
     notFound();
   }
 
+  const outdated = isPostOutdated(post, getTodayKST());
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3F6FA]">
-      {/* 상단 슬림 하늘색 그라데이션 헤더 */}
-      <header className="bg-gradient-to-r from-[#0EA5E9] via-[#38BDF8] to-[#60A5FA] text-white shadow-sm">
+    <div className="flex min-h-screen flex-col bg-[#F5F7F8]">
+      {/* 상단 연두색 → 하늘색 그라데이션 헤더 */}
+      <header className="border-b border-[#D1E5E3] bg-gradient-to-r from-[#DCF0DE] via-[#E5F2EC] to-[#D6ECF9] text-[#1C383B]">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
           <Link
             href="/"
-            className="text-base font-extrabold tracking-tight hover:opacity-90 sm:text-lg"
+            className="text-base font-extrabold tracking-tight text-[#163438] hover:opacity-85 sm:text-lg"
           >
-            우리 동네 소식통
+            ajoa 소식통
           </Link>
           <div className="flex items-center gap-2">
             <Link
               href="/blog"
-              className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-xs transition-colors hover:bg-white/30"
+              className="rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-semibold text-[#1C383B] transition-colors hover:bg-white"
             >
               ← 블로그 목록
             </Link>
@@ -86,9 +93,21 @@ export default async function BlogPostPage({
 
       {/* 블로그 상세 본문 */}
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-5 sm:px-6 sm:py-6">
-        <article className="rounded-2xl border border-slate-200/90 border-t-4 border-t-sky-500 bg-white p-5 shadow-[0_6px_24px_-8px_rgba(15,41,74,0.10)] sm:p-8">
+        <article
+          className={`rounded-2xl border p-5 shadow-[0_6px_24px_-8px_rgba(30,55,75,0.10)] sm:p-8 ${
+            outdated
+              ? "border-slate-300 border-t-4 border-t-slate-400 bg-[#F8F9FA]"
+              : "border-[#B8D7ED] border-t-4 border-t-[#3A84B5] bg-white"
+          }`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700 ring-1 ring-inset ring-sky-200/80">
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset ${
+                outdated
+                  ? "bg-slate-200/80 text-slate-600 ring-slate-300"
+                  : "bg-[#DFEFFA] text-[#1D5F8A] ring-[#C1DFEF]"
+              }`}
+            >
               {post.category}
             </span>
             {post.date && (
@@ -101,9 +120,16 @@ export default async function BlogPostPage({
             )}
           </div>
 
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            {post.title}
-          </h1>
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {post.title}
+            </h1>
+            {outdated && (
+              <span className="shrink-0 text-xs font-bold text-red-600">
+                최신 정보 확인 요망
+              </span>
+            )}
+          </div>
 
           {post.summary && (
             <p className="mt-2 text-sm leading-relaxed text-slate-500 sm:text-[15px]">
@@ -153,14 +179,12 @@ export default async function BlogPostPage({
       <footer className="border-t border-slate-200/80 bg-white">
         <div className="mx-auto flex max-w-4xl flex-col gap-1 px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            <span className="font-bold text-slate-800">우리 동네 소식통</span> ·
+            <span className="font-bold text-slate-900">ajoa 소식통</span> ·
             데이터 출처: {data.source}
           </p>
           <p className="tabular-nums">
             마지막 업데이트:{" "}
-            <time dateTime={data.lastUpdated}>
-              {data.lastUpdated.replaceAll("-", ".")}
-            </time>
+            <time dateTime={data.lastUpdated}>{updatedText}</time>
           </p>
         </div>
       </footer>
