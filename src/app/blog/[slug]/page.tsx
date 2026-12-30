@@ -90,9 +90,57 @@ export default async function BlogPostPage({
   }
 
   const outdated = isPostOutdated(post, getTodayKST());
+  const postUrl = `https://ajoa.pages.dev/blog/${slug}/`;
+  const postJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.summary,
+        inLanguage: "ko-KR",
+        url: postUrl,
+        ...(post.date ? { datePublished: post.date } : {}),
+        publisher: {
+          "@type": "Organization",
+          name: "ajoa 소식통",
+          url: "https://ajoa.pages.dev/",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "홈",
+            item: "https://ajoa.pages.dev/",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "블로그",
+            item: "https://ajoa.pages.dev/blog/",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: postUrl,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F7F8]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(postJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* 상단 연두색 → 하늘색 그라데이션 헤더 */}
       <header className="border-b border-[#D1E5E3] bg-gradient-to-r from-[#DCF0DE] via-[#E5F2EC] to-[#D6ECF9] text-[#1C383B]">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
@@ -199,11 +247,24 @@ export default async function BlogPostPage({
 
       {/* 슬림 푸터 */}
       <footer className="border-t border-slate-200/80 bg-white">
-        <div className="mx-auto flex max-w-4xl flex-col gap-1 px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>
-            <span className="font-bold text-slate-900">ajoa 소식통</span> ·
-            데이터 출처: {data.source}
-          </p>
+        <div className="mx-auto flex max-w-4xl flex-col gap-2 px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p>
+              <span className="font-bold text-slate-900">ajoa 소식통</span> ·
+              데이터 출처: {data.source}
+            </p>
+            <nav className="flex flex-wrap items-center gap-3" aria-label="사이트 안내 메뉴">
+              <Link href="/about" className="hover:text-slate-900 hover:underline">
+                사이트 소개
+              </Link>
+              <Link href="/privacy" className="hover:text-slate-900 hover:underline">
+                개인정보처리방침
+              </Link>
+              <Link href="/feedback" className="hover:text-slate-900 hover:underline">
+                개선의견 현황
+              </Link>
+            </nav>
+          </div>
           <p className="tabular-nums">
             마지막 업데이트:{" "}
             <time dateTime={latestUpdatedIso}>{updatedText}</time>

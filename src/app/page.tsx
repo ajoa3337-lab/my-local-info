@@ -25,8 +25,24 @@ export default function Home() {
     today,
   );
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "ajoa 소식통",
+    url: "https://ajoa.pages.dev/",
+    inLanguage: "ko-KR",
+    description:
+      "성남시·경기도·서울시·전국민의 지원금·혜택 정보와 생활 소식을 한눈에 확인하는 ajoa 소식통입니다.",
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F7F8]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* 상단 타이틀 영역: 담백한 연두 → 하늘 그라데이션 + 우측 요약 배지 3개 + 우측 하단 업데이트 시각 */}
       <header className="relative overflow-hidden border-b border-[#D1E5E3] bg-gradient-to-r from-[#DCF0DE] via-[#E5F2EC] to-[#D6ECF9] text-[#1C383B]">
         <div
@@ -105,11 +121,27 @@ export default function Home() {
 
       {/* 슬림 푸터 */}
       <footer className="border-t border-slate-200/80 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-1 px-5 py-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>
-            <span className="font-bold text-slate-900">ajoa 소식통</span> ·
-            데이터 출처: {data.source}
-          </p>
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p>
+              <span className="font-bold text-slate-900">ajoa 소식통</span> ·
+              데이터 출처: {data.source}
+            </p>
+            <span className="hidden text-slate-300 sm:inline" aria-hidden="true">
+              |
+            </span>
+            <nav className="flex flex-wrap items-center gap-3" aria-label="사이트 안내 메뉴">
+              <Link href="/about" className="hover:text-slate-900 hover:underline">
+                사이트 소개
+              </Link>
+              <Link href="/privacy" className="hover:text-slate-900 hover:underline">
+                개인정보처리방침
+              </Link>
+              <Link href="/feedback" className="hover:text-slate-900 hover:underline">
+                개선의견 현황
+              </Link>
+            </nav>
+          </div>
           <p className="tabular-nums">
             마지막 업데이트:{" "}
             <time dateTime={latestUpdatedIso}>{updatedText}</time>
