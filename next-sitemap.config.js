@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-  siteUrl: "https://my-local-info-1a2.pages.dev",
+  siteUrl: "https://ajoa.pages.dev",
   outDir: "out",
   generateRobotsTxt: true,
   generateIndexSitemap: false,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const SITE_URL = "https://my-local-info-1a2.pages.dev";
+const SITE_URL = "https://ajoa.pages.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
