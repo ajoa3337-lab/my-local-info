@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import FeedbackBox from "@/components/FeedbackBox";
 import type { LocalInfoItem } from "@/lib/local-info";
 
-type RegionFilter = "전국민" | "경기도민" | "성남시민" | null;
+type RegionFilter = "전국민" | "경기도민" | "성남시민" | "서울시민" | null;
 type AgeFilter = "70세이상" | "65세이상" | "60세이상" | "59세이하" | null;
 type ActiveTab = "benefits" | "events";
 
@@ -31,9 +31,17 @@ function isExternalUrl(link: string): boolean {
   return trimmed.startsWith("http://") || trimmed.startsWith("https://");
 }
 
-// 지역 그룹 필터 매칭
+// 지역 그룹 필터 매칭 (regionTag가 있으면 우선 사용)
 function matchesRegion(item: LocalInfoItem, region: RegionFilter): boolean {
   if (!region) return true;
+  if (item.regionTag) {
+    if (region === "성남시민") return item.regionTag === "성남시민";
+    if (region === "경기도민") {
+      return item.regionTag === "경기도민" || item.regionTag === "성남시민";
+    }
+    if (region === "서울시민") return item.regionTag === "서울시민";
+    return item.regionTag === "전국민";
+  }
   const text = `${item.name} ${item.location} ${item.target} ${item.summary}`;
   if (region === "성남시민") {
     return text.includes("성남") || text.includes("판교");
@@ -45,18 +53,23 @@ function matchesRegion(item: LocalInfoItem, region: RegionFilter): boolean {
       text.includes("판교")
     );
   }
-  // "전국민": 특정 지자체 한정이 아닌 전국 공통 정보
+  if (region === "서울시민") {
+    return text.includes("서울");
+  }
   return (
     !text.includes("성남") &&
     !text.includes("판교") &&
-    !text.includes("경기")
+    !text.includes("경기") &&
+    !text.includes("서울")
   );
 }
 
-
-// 연령 그룹 필터 매칭
+// 연령 그룹 필터 매칭 (ageGroups가 있으면 정확히 매칭)
 function matchesAge(item: LocalInfoItem, age: AgeFilter): boolean {
   if (!age) return true;
+  if (Array.isArray(item.ageGroups) && item.ageGroups.length > 0) {
+    return item.ageGroups.includes(age);
+  }
   const text = `${item.name} ${item.target} ${item.summary}`;
   const isYouthOnly = /만\s*19~34세|청년|어린이|출산|신생아|임산부/.test(text);
   const isSeniorOnly =
@@ -65,7 +78,6 @@ function matchesAge(item: LocalInfoItem, age: AgeFilter): boolean {
   if (age === "70세이상" || age === "65세이상" || age === "60세이상") {
     return !isYouthOnly;
   }
-  // "59세이하"
   return !isSeniorOnly;
 }
 
@@ -166,6 +178,11 @@ function CompactInfoCard({
       : "text-[#1E608D]";
 
   const orgLabel = isBenefit ? "주관" : "주관·장소";
+  const isSeoulOnly =
+    item.regionTag === "서울시민" ||
+    /서울특별시민만|서울시민만/.test(
+      `${item.location} ${item.target} ${item.note ?? ""}`,
+    );
   const extraNote = item.note?.trim()
     ? `${item.target} · ${item.note.trim()}`
     : `${item.target} · 세부 제외·제한 사항은 공지 확인`;
@@ -184,6 +201,11 @@ function CompactInfoCard({
           >
             {item.name}
           </h3>
+          {isSeoulOnly && (
+            <span className="shrink-0 rounded-full bg-[#FFF4DC] px-2 py-0.5 text-[10.5px] font-bold text-[#9A5B00] ring-1 ring-inset ring-[#F1D294]">
+              서울특별시민만 대상
+            </span>
+          )}
           <span className="truncate text-[13px] text-slate-600">
             {item.summary}
           </span>
@@ -236,6 +258,7 @@ const REGION_OPTIONS: Exclude<RegionFilter, null>[] = [
   "전국민",
   "경기도민",
   "성남시민",
+  "서울시민",
 ];
 const AGE_OPTIONS: Exclude<AgeFilter, null>[] = [
   "70세이상",

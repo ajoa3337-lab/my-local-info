@@ -10,6 +10,15 @@ const DATA_FILE_PATH = path.join(
   "data",
   "local-info.json",
 );
+const FILTER_CONFIG_PATH = path.join(
+  process.cwd(),
+  "config",
+  "data-filter.json",
+);
+
+const IS_DRY_RUN = process.argv.includes("--dry-run");
+const COUNT_ARG = process.argv.find((arg) => arg.startsWith("--count="));
+const OVERRIDE_COUNT = COUNT_ARG ? Number(COUNT_ARG.slice("--count=".length)) : null;
 
 function getTodayDateString() {
   const now = new Date();
@@ -24,34 +33,90 @@ function getNowKSTIso() {
 }
 
 function buildServiceKeyParam(rawKey) {
-  // 이미 인코딩된 인증키(% 포함)라면 중복 인코딩하지 않음
   return rawKey.includes("%") ? rawKey : encodeURIComponent(rawKey);
 }
 
-function includesKeyword(item, keyword) {
-  const fields = [
+function loadFilterConfig() {
+  const raw = fs.readFileSync(FILTER_CONFIG_PATH, "utf-8");
+  return JSON.parse(raw);
+}
+
+function normalizeText(value) {
+  return String(value ?? "").trim();
+}
+
+function getSearchableText(item) {
+  return [
     item["서비스명"],
     item["서비스목적요약"],
     item["지원대상"],
+    item["지원내용"],
     item["소관기관명"],
-  ];
-  return fields.some(
-    (value) => typeof value === "string" && value.includes(keyword),
+    item["선정기준"],
+  ]
+    .map((v) => String(v ?? ""))
+    .join(" ");
+}
+
+function isExcluded(
+  item,
+  excludeKeywords,
+  excludeOtherRegions,
+  keepOnlyGyeonggiCities,
+  includeSeoulCityWideOnly,
+) {
+  const orgName = normalizeText(item["소관기관명"]);
+
+  // 경기도 내에서는 경기도청("경기도") + 지정된 시(성남)만 허용
+  if (
+    keepOnlyGyeonggiCities.length > 0 &&
+    orgName.startsWith("경기도 ") &&
+    !keepOnlyGyeonggiCities.some((city) => orgName.includes(city))
+  ) {
+    return true;
+  }
+
+  // 서울특별시: 본청(서울특별시) 전체 사업만 허용하고 개별 자치구(종로구 등)는 제외
+  if (includeSeoulCityWideOnly && orgName.startsWith("서울특별시 ")) {
+    return true;
+  }
+
+  if (
+    excludeOtherRegions.some((region) => region && orgName.includes(region))
+  ) {
+    return true;
+  }
+  const text = getSearchableText(item);
+  return excludeKeywords.some(
+    (keyword) => keyword && text.includes(keyword),
   );
 }
 
-function filterByRegion(items) {
-  const seongnamItems = items.filter((item) => includesKeyword(item, "성남"));
-  if (seongnamItems.length > 0) {
-    return seongnamItems;
+function scoreCandidate(item, queryIndex, priorityKeywords) {
+  const text = `${item["서비스명"] ?? ""} ${item["서비스목적요약"] ?? ""} ${item["지원대상"] ?? ""} ${item["소관기관명"] ?? ""}`;
+  let score = 0;
+
+  // 앞쪽 우선순위 쿼리에 보너스
+  score += Math.max(0, 20 - queryIndex * 3);
+
+  // 최우선 키워드 매칭 가산점
+  for (const keyword of priorityKeywords) {
+    if (keyword && text.includes(keyword)) {
+      score += 10;
+    }
   }
 
-  const gyeonggiItems = items.filter((item) => includesKeyword(item, "경기"));
-  if (gyeonggiItems.length > 0) {
-    return gyeonggiItems;
+  // 실제 조회수(인기도) 가산점 (로그 스케일로 과도한 쏠림 방지)
+  const views = Number(item["조회수"] ?? 0);
+  if (views > 0) {
+    score += Math.min(20, Math.floor(Math.log10(views + 1) * 3));
   }
 
-  return items;
+  // 전화문의 또는 공식 URL 보유 시 가산점
+  if (normalizeText(item["전화문의"])) score += 3;
+  if (normalizeText(item["상세조회URL"]).startsWith("http")) score += 3;
+
+  return score;
 }
 
 function extractJsonObject(text) {
@@ -72,42 +137,79 @@ function extractJsonObject(text) {
   }
 }
 
-function normalizeText(value) {
-  return String(value ?? "").trim();
+function cleanPhoneContact(rawPhone) {
+  const cleaned = normalizeText(rawPhone).replace(/\|\|/g, " · ");
+  return cleaned;
 }
 
-async function fetchPublicServices(apiKey) {
+async function fetchByQuery(apiKey, query, perPage) {
   const encodedKey = buildServiceKeyParam(apiKey);
-  const url = `${PUBLIC_DATA_ENDPOINT}?page=1&perPage=20&returnType=JSON&serviceKey=${encodedKey}`;
+  const matchMode = query.match === "EQ" ? "EQ" : "LIKE";
+  const condKey = encodeURIComponent(`[${query.field}::${matchMode}]`);
+  const condVal = encodeURIComponent(query.keyword);
+  const url = `${PUBLIC_DATA_ENDPOINT}?page=1&perPage=${perPage}&returnType=JSON&cond${condKey}=${condVal}&serviceKey=${encodedKey}`;
 
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
-      `공공데이터포털 API 요청 실패: HTTP ${response.status} ${response.statusText}`,
+      `공공데이터포털 API 요청 실패 (${query.label}): HTTP ${response.status} ${response.statusText}`,
     );
   }
 
   const json = await response.json();
-  if (!Array.isArray(json.data)) {
-    throw new Error("공공데이터포털 API 응답에 data 배열이 없습니다.");
-  }
-
-  return json.data;
+  return Array.isArray(json.data) ? json.data : [];
 }
 
-async function transformWithGemini(rawItem, geminiApiKey, today) {
-  const prompt = `아래 공공데이터 1건을 분석해서 JSON 객체로 변환해줘. 형식:
-{id: 숫자, name: 서비스명, category: '행사' 또는 '혜택', startDate: 'YYYY-MM-DD', endDate: 'YYYY-MM-DD', location: 장소 또는 기관명, target: 지원대상, summary: 한줄요약, link: 상세URL}
-category는 내용을 보고 행사/축제면 '행사', 지원금/서비스면 '혜택'으로 판단해.
-startDate가 없으면 오늘 날짜, endDate가 없으면 '상시'로 넣어.
-반드시 JSON 객체만 출력해. 다른 텍스트 없이.
+async function transformWithGemini(rawItem, geminiApiKey, today, label) {
+  const compactSource = {
+    서비스ID: rawItem["서비스ID"],
+    서비스명: rawItem["서비스명"],
+    서비스분야: rawItem["서비스분야"],
+    서비스목적요약: rawItem["서비스목적요약"],
+    지원대상: rawItem["지원대상"],
+    선정기준: String(rawItem["선정기준"] ?? "").slice(0, 800),
+    소관기관명: rawItem["소관기관명"],
+    부서명: rawItem["부서명"],
+    전화문의: rawItem["전화문의"],
+    신청기한: rawItem["신청기한"],
+    상세조회URL: rawItem["상세조회URL"],
+    추출그룹: label,
+  };
 
-오늘 날짜: ${today}
-공공데이터:
-${JSON.stringify(rawItem, null, 2)}`;
+  const prompt = `아래 공공데이터 1건을 분석해서 홈페이지 3줄 카드에 쓸 JSON 객체로 변환해줘.
+
+형식:
+{
+  "id": 숫자(서비스ID 그대로 또는 정수),
+  "name": "서비스명 (간결하게)",
+  "category": "행사" 또는 "혜택",
+  "startDate": "YYYY-MM-DD",
+  "endDate": "YYYY-MM-DD" 또는 "상시",
+  "location": "소관기관명 (예: 경기도 성남시, 보건복지부)",
+  "contact": "전화문의가 있으면 핵심 부서/전화번호, 없으면 빈 문자열",
+  "target": "핵심 지원대상 (짧고 명확하게 40자 이내)",
+  "note": "제외 대상·제한 기준·소득 조건 등 핵심 주의사항 1줄 (60자 이내, 없으면 빈 문자열)",
+  "regionTag": "성남시민" | "경기도민" | "서울시민" | "전국민",
+  "ageGroups": ["70세이상", "65세이상", "60세이상", "59세이하" 중 실제로 해당되는 것들만 배열로],
+  "summary": "핵심 내용 한 줄 요약 (35자 이내)",
+  "link": "상세조회URL (http/https만, 없으면 #)"
+}
+
+규칙:
+- 행사/축제면 category는 "행사", 지원금/복지/의료/주거 서비스면 "혜택".
+- startDate가 명확하지 않으면 "${today}", endDate가 명확하지 않으면 "상시".
+- 성남/판교/분당 전용이면 regionTag는 "성남시민", 경기도 전체면 "경기도민", 서울특별시 전용이면 "서울시민", 전국이면 "전국민".
+- 서울특별시 전용 사업이면 note 맨 앞에 "서울특별시민만 대상"을 반드시 넣어줘.
+- ageGroups는 반드시 지원대상을 정확히 보고 판단 (예: 65세 이상 노인 전용이면 ["70세이상","65세이상"], 전연령 공통이면 4개 모두, 청년/아동 전용이면 ["59세이하"]).
+- 주어진 데이터에 없는 사실·전화번호·날짜는 절대 지어내지 마.
+- 반드시 JSON 객체만 출력해.
+
+데이터:
+${JSON.stringify(compactSource, null, 2)}`;
 
   const url = `${GEMINI_ENDPOINT}?key=${encodeURIComponent(geminiApiKey)}`;
   let response;
+
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     response = await fetch(url, {
       method: "POST",
@@ -141,6 +243,7 @@ ${JSON.stringify(rawItem, null, 2)}`;
   const responseText =
     parts.find((part) => !part.thought && typeof part.text === "string")
       ?.text ?? parts.find((part) => typeof part.text === "string")?.text;
+
   if (!responseText) {
     throw new Error("Gemini API 응답에서 생성된 텍스트를 찾을 수 없습니다.");
   }
@@ -155,9 +258,32 @@ async function main() {
   if (!publicDataApiKey) {
     throw new Error("환경변수 PUBLIC_DATA_API_KEY가 설정되지 않았습니다.");
   }
-  if (!geminiApiKey) {
+  if (!IS_DRY_RUN && !geminiApiKey) {
     throw new Error("환경변수 GEMINI_API_KEY가 설정되지 않았습니다.");
   }
+
+  const config = loadFilterConfig();
+  const excludeKeywords = Array.isArray(config.excludeKeywords)
+    ? config.excludeKeywords
+    : [];
+  const excludeOtherRegions = Array.isArray(config.excludeOtherRegions)
+    ? config.excludeOtherRegions
+    : [];
+  const priorityKeywords = Array.isArray(config.priorityKeywords)
+    ? config.priorityKeywords
+    : [];
+  const priorityQueries = Array.isArray(config.priorityQueries)
+    ? config.priorityQueries
+    : [];
+  const keepOnlyGyeonggiCities = Array.isArray(config.keepOnlyGyeonggiCities)
+    ? config.keepOnlyGyeonggiCities
+    : [];
+  const includeSeoulCityWideOnly = Boolean(config.includeSeoulCityWideOnly);
+  const perPage = Number(config.perPage) || 50;
+  const itemsPerRun =
+    OVERRIDE_COUNT && OVERRIDE_COUNT > 0
+      ? OVERRIDE_COUNT
+      : Number(config.itemsPerRun) || 1;
 
   // 기존 local-info.json 읽기
   const rawFile = fs.readFileSync(DATA_FILE_PATH, "utf-8");
@@ -166,78 +292,149 @@ async function main() {
     !Array.isArray(parsedFile) && Array.isArray(parsedFile.items);
   const existingItems = isObjectFormat ? parsedFile.items : parsedFile;
 
-  if (!Array.isArray(existingItems)) {
-    throw new Error("local-info.json의 항목 배열 형식을 확인할 수 없습니다.");
-  }
-
-  // [1단계] 공공데이터포털 API에서 데이터 가져오기 및 지역 필터링
-  const fetchedItems = await fetchPublicServices(publicDataApiKey);
-  const filteredItems = filterByRegion(fetchedItems);
-
-  // [2단계] 기존 데이터(name 기준)와 비교하여 새로운 항목 찾기
   const existingNames = new Set(
     existingItems.map((item) => normalizeText(item.name)),
   );
-  const newItemCandidate = filteredItems.find((item) => {
-    const serviceName = normalizeText(item["서비스명"]);
-    return serviceName.length > 0 && !existingNames.has(serviceName);
-  });
+  const existingIds = new Set(existingItems.map((item) => String(item.id)));
 
-  if (!newItemCandidate) {
+  // [1단계] 우선순위 쿼리별로 조회 → 제외 키워드 제거 → 점수 계산
+  const candidateMap = new Map();
+
+  for (let qi = 0; qi < priorityQueries.length; qi += 1) {
+    const query = priorityQueries[qi];
+    const items = await fetchByQuery(publicDataApiKey, query, perPage);
+
+    for (const item of items) {
+      const serviceName = normalizeText(item["서비스명"]);
+      const serviceId = normalizeText(item["서비스ID"]);
+      if (!serviceName || existingNames.has(serviceName)) continue;
+      if (serviceId && existingIds.has(serviceId)) continue;
+      if (
+        isExcluded(
+          item,
+          excludeKeywords,
+          excludeOtherRegions,
+          keepOnlyGyeonggiCities,
+          includeSeoulCityWideOnly,
+        )
+      ) {
+        continue;
+      }
+
+      const score = scoreCandidate(item, qi, priorityKeywords);
+      const prev = candidateMap.get(serviceName);
+      if (!prev || score > prev.score) {
+        candidateMap.set(serviceName, {
+          item,
+          score,
+          label: query.label,
+        });
+      }
+    }
+  }
+
+  const ranked = [...candidateMap.values()].sort((a, b) => b.score - a.score);
+
+  if (ranked.length === 0) {
     console.log("새로운 데이터가 없습니다");
     return;
   }
 
-  // [3단계] Gemini AI로 새 항목 1개 가공
+  if (IS_DRY_RUN) {
+    console.log(`[미리보기 모드] 필터 통과 후보 총 ${ranked.length}건 중 상위 10건:`);
+    ranked.slice(0, 10).forEach((entry, idx) => {
+      console.log(
+        `${idx + 1}. [${entry.label} | ${entry.score}점] ${entry.item["서비스명"]} — ${entry.item["소관기관명"]} (${cleanPhoneContact(entry.item["전화문의"]) || "연락처 없음"})`,
+      );
+    });
+    return;
+  }
+
+  // [2단계] 상위 N건(기본 1건)만 Gemini AI로 가공
   const today = getTodayDateString();
-  const processedItem = await transformWithGemini(
-    newItemCandidate,
-    geminiApiKey,
-    today,
-  );
+  const picked = ranked.slice(0, itemsPerRun);
+  const addedItems = [];
 
-  if (!processedItem || typeof processedItem !== "object") {
-    throw new Error("Gemini가 반환한 데이터가 올바른 JSON 객체가 아닙니다.");
+  for (const entry of picked) {
+    const rawItem = entry.item;
+    const processed = await transformWithGemini(
+      rawItem,
+      geminiApiKey,
+      today,
+      entry.label,
+    );
+
+    const rawLink = normalizeText(processed.link || rawItem["상세조회URL"]);
+    const safeLink =
+      rawLink.startsWith("http://") || rawLink.startsWith("https://")
+        ? rawLink
+        : "#";
+
+    const validAgeGroups = Array.isArray(processed.ageGroups)
+      ? processed.ageGroups.filter((a) =>
+          ["70세이상", "65세이상", "60세이상", "59세이하"].includes(a),
+        )
+      : [];
+
+    const rawOrgName = normalizeText(rawItem["소관기관명"]);
+    const isSeoulItem =
+      processed.regionTag === "서울시민" ||
+      rawOrgName.includes("서울특별시");
+
+    const validRegion = isSeoulItem
+      ? "서울시민"
+      : ["성남시민", "경기도민", "전국민"].includes(processed.regionTag)
+        ? processed.regionTag
+        : "전국민";
+
+    const rawNote = normalizeText(processed.note);
+    const finalNote =
+      isSeoulItem && !rawNote.includes("서울특별시민만")
+        ? rawNote
+          ? `서울특별시민만 대상 · ${rawNote}`
+          : "서울특별시민만 대상"
+        : rawNote;
+
+    const finalItem = {
+      id:
+        processed.id !== undefined &&
+        processed.id !== null &&
+        String(processed.id).trim() !== "" &&
+        !existingIds.has(String(processed.id))
+          ? processed.id
+          : Number(rawItem["서비스ID"]) || Date.now(),
+      name: normalizeText(processed.name || rawItem["서비스명"]),
+      category: processed.category === "행사" ? "행사" : "혜택",
+      startDate: normalizeText(processed.startDate) || today,
+      endDate: normalizeText(processed.endDate) || "상시",
+      location:
+        normalizeText(processed.location) ||
+        rawOrgName,
+      contact:
+        normalizeText(processed.contact) ||
+        cleanPhoneContact(rawItem["전화문의"]),
+      target:
+        normalizeText(processed.target) || normalizeText(rawItem["지원대상"]),
+      note: finalNote,
+      regionTag: validRegion,
+      ageGroups: validAgeGroups,
+      summary:
+        normalizeText(processed.summary) ||
+        normalizeText(rawItem["서비스목적요약"]),
+      link: safeLink,
+    };
+
+    existingIds.add(String(finalItem.id));
+    existingNames.add(finalItem.name);
+    addedItems.push(finalItem);
   }
 
-  const finalItem = {
-    ...processedItem,
-    name: normalizeText(processedItem.name || newItemCandidate["서비스명"]),
-    category: processedItem.category === "행사" ? "행사" : "혜택",
-    startDate: normalizeText(processedItem.startDate) || today,
-    endDate: normalizeText(processedItem.endDate) || "상시",
-    location:
-      normalizeText(processedItem.location) ||
-      normalizeText(newItemCandidate["소관기관명"]),
-    target:
-      normalizeText(processedItem.target) ||
-      normalizeText(newItemCandidate["지원대상"]),
-    summary:
-      normalizeText(processedItem.summary) ||
-      normalizeText(newItemCandidate["서비스목적요약"]),
-    link:
-      normalizeText(processedItem.link) ||
-      normalizeText(newItemCandidate["상세조회URL"]) ||
-      "#",
-  };
-
-  // id 중복 방지
-  const existingIds = new Set(existingItems.map((item) => String(item.id)));
-  if (
-    finalItem.id === undefined ||
-    finalItem.id === null ||
-    String(finalItem.id).trim() === "" ||
-    existingIds.has(String(finalItem.id))
-  ) {
-    finalItem.id = Date.now();
-  }
-
-  // [4단계] 기존 데이터에 추가 후 저장
+  // [3단계] 기존 데이터에 추가 후 저장 (실제 KST 시각 기록)
   if (isObjectFormat) {
     const updatedData = {
       ...parsedFile,
       lastUpdated: getNowKSTIso(),
-      items: [...existingItems, finalItem],
+      items: [...existingItems, ...addedItems],
     };
     fs.writeFileSync(
       DATA_FILE_PATH,
@@ -245,15 +442,18 @@ async function main() {
       "utf-8",
     );
   } else {
-    const updatedList = [...existingItems, finalItem];
     fs.writeFileSync(
       DATA_FILE_PATH,
-      `${JSON.stringify(updatedList, null, 2)}\n`,
+      `${JSON.stringify([...existingItems, ...addedItems], null, 2)}\n`,
       "utf-8",
     );
   }
 
-  console.log(`새 항목 1건을 추가했습니다: ${finalItem.name}`);
+  addedItems.forEach((item) => {
+    console.log(
+      `새 항목 1건을 추가했습니다: ${item.name} [${item.regionTag} | ${item.contact || "연락처 없음"}]`,
+    );
+  });
 }
 
 main().catch((error) => {

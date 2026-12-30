@@ -12,6 +12,8 @@ export type LocalInfoItem = {
   contact?: string;
   target: string;
   note?: string;
+  regionTag?: "성남시민" | "경기도민" | "서울시민" | "전국민";
+  ageGroups?: Array<"70세이상" | "65세이상" | "60세이상" | "59세이하">;
   summary: string;
   description?: string;
   link: string;
