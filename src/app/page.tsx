@@ -2,6 +2,7 @@ import Link from "next/link";
 import HomeInfoBoard from "@/components/HomeInfoBoard";
 import {
   formatUpdatedAt,
+  getLatestUpdatedIso,
   getLocalInfoData,
   getTodayKST,
   sortLocalInfoItems,
@@ -11,7 +12,8 @@ import { getAllPosts } from "@/lib/posts";
 export default function Home() {
   const data = getLocalInfoData();
   const today = getTodayKST();
-  const updatedText = formatUpdatedAt(data.lastUpdated);
+  const latestUpdatedIso = getLatestUpdatedIso(data.lastUpdated);
+  const updatedText = formatUpdatedAt(latestUpdatedIso);
   const postCount = getAllPosts().length;
 
   // 유효한 최신 정보가 좌측 상단에 먼저 오도록 정렬
@@ -142,7 +144,7 @@ export default function Home() {
           </p>
           <p className="tabular-nums">
             마지막 업데이트:{" "}
-            <time dateTime={data.lastUpdated}>{updatedText}</time>
+            <time dateTime={latestUpdatedIso}>{updatedText}</time>
           </p>
         </div>
       </footer>

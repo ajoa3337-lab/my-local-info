@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   formatUpdatedAt,
+  getLatestUpdatedIso,
   getLocalInfoData,
   getTodayKST,
 } from "@/lib/local-info";
@@ -81,7 +82,8 @@ export default async function BlogPostPage({
 
   const data = getLocalInfoData();
   const post = getPostBySlug(slug);
-  const updatedText = formatUpdatedAt(data.lastUpdated);
+  const latestUpdatedIso = getLatestUpdatedIso(data.lastUpdated);
+  const updatedText = formatUpdatedAt(latestUpdatedIso);
 
   if (!post) {
     notFound();
@@ -204,7 +206,7 @@ export default async function BlogPostPage({
           </p>
           <p className="tabular-nums">
             마지막 업데이트:{" "}
-            <time dateTime={data.lastUpdated}>{updatedText}</time>
+            <time dateTime={latestUpdatedIso}>{updatedText}</time>
           </p>
         </div>
       </footer>

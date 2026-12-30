@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   formatUpdatedAt,
+  getLatestUpdatedIso,
   getLocalInfoData,
   getTodayKST,
 } from "@/lib/local-info";
@@ -35,7 +36,8 @@ export default function BlogListPage() {
   const data = getLocalInfoData();
   const today = getTodayKST();
   const posts = getAllPosts();
-  const updatedText = formatUpdatedAt(data.lastUpdated);
+  const latestUpdatedIso = getLatestUpdatedIso(data.lastUpdated);
+  const updatedText = formatUpdatedAt(latestUpdatedIso);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F7F8]">
@@ -229,7 +231,7 @@ export default function BlogListPage() {
           </p>
           <p className="tabular-nums">
             마지막 업데이트:{" "}
-            <time dateTime={data.lastUpdated}>{updatedText}</time>
+            <time dateTime={latestUpdatedIso}>{updatedText}</time>
           </p>
         </div>
       </footer>

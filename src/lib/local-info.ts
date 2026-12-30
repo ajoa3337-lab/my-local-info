@@ -55,6 +55,18 @@ export function getTodayKST(): string {
   return kst.toISOString().slice(0, 10);
 }
 
+// 데이터 시각과 빌드(배포) 시각 중 더 최신 시각을 ISO 문자열(KST)로 반환
+export function getLatestUpdatedIso(dataLastUpdated: string): string {
+  const now = new Date();
+  const dataDate = new Date(dataLastUpdated);
+  const chosen =
+    !Number.isNaN(dataDate.getTime()) && dataDate.getTime() > now.getTime()
+      ? dataDate
+      : now;
+  const kst = new Date(chosen.getTime() + 9 * 60 * 60 * 1000);
+  return `${kst.toISOString().slice(0, 19)}+09:00`;
+}
+
 // 업데이트 날짜를 "년.월.일(요일)오전??시" 형식으로 변환
 export function formatUpdatedAt(raw: string): string {
   const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
