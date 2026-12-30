@@ -9,7 +9,9 @@ export type LocalInfoItem = {
   startDate: string;
   endDate: string;
   location: string;
+  contact?: string;
   target: string;
+  note?: string;
   summary: string;
   description?: string;
   link: string;
@@ -116,7 +118,7 @@ export function isItemExpired(item: LocalInfoItem, today: string): boolean {
   return days !== null && days < 0;
 }
 
-// 유효한 최신 정보 먼저, 만료된 정보는 뒤로 정렬 (각 그룹 내 최신 날짜 우선)
+// 유효한 정보 먼저(마감임박 → 상시), 같은 마감일이면 게시일이 빠른 순으로 정렬
 export function sortLocalInfoItems(
   items: LocalInfoItem[],
   today: string,
@@ -128,13 +130,13 @@ export function sortLocalInfoItems(
       return aExpired ? 1 : -1;
     }
 
-    const startDiff = b.startDate.localeCompare(a.startDate);
-    if (startDiff !== 0) {
-      return startDiff;
+    const aEndSort = a.endDate === "상시" || !a.endDate ? "9999-12-31" : a.endDate;
+    const bEndSort = b.endDate === "상시" || !b.endDate ? "9999-12-31" : b.endDate;
+    const endDiff = aEndSort.localeCompare(bEndSort);
+    if (endDiff !== 0) {
+      return endDiff;
     }
 
-    const aEndSort = a.endDate === "상시" ? "9999-12-31" : a.endDate;
-    const bEndSort = b.endDate === "상시" ? "9999-12-31" : b.endDate;
-    return bEndSort.localeCompare(aEndSort);
+    return a.startDate.localeCompare(b.startDate);
   });
 }

@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import FeedbackBox from "@/components/FeedbackBox";
 import type { LocalInfoItem } from "@/lib/local-info";
 
-type RegionFilter = "전체" | "성남" | "경기" | "전국";
+type RegionFilter = "전국민" | "경기도민" | "성남시민" | null;
+type AgeFilter = "70세이상" | "65세이상" | "60세이상" | "59세이하" | null;
+type ActiveTab = "benefits" | "events";
 
 // 날짜 보기 좋게 바꾸기 (예: 2026-04-05 → 2026.04.05)
 function formatPeriod(startDate: string, endDate: string): string {
@@ -28,13 +31,21 @@ function isExternalUrl(link: string): boolean {
   return trimmed.startsWith("http://") || trimmed.startsWith("https://");
 }
 
-// 지역 필터 매칭
+// 지역 그룹 필터 매칭
 function matchesRegion(item: LocalInfoItem, region: RegionFilter): boolean {
-  if (region === "전체") return true;
+  if (!region) return true;
   const text = `${item.name} ${item.location} ${item.target} ${item.summary}`;
-  if (region === "성남") return text.includes("성남") || text.includes("판교");
-  if (region === "경기") return text.includes("경기");
-  // "전국": 성남/판교/경기 특정 지역이 아닌 전국·공통 정책
+  if (region === "성남시민") {
+    return text.includes("성남") || text.includes("판교");
+  }
+  if (region === "경기도민") {
+    return (
+      text.includes("경기") ||
+      text.includes("성남") ||
+      text.includes("판교")
+    );
+  }
+  // "전국민": 특정 지자체 한정이 아닌 전국 공통 정보
   return (
     !text.includes("성남") &&
     !text.includes("판교") &&
@@ -42,58 +53,41 @@ function matchesRegion(item: LocalInfoItem, region: RegionFilter): boolean {
   );
 }
 
-// 행사 카드 왼쪽 날짜 정보
-function parseEventDate(startDate: string, endDate: string) {
-  const [, startMonth, startDay] = startDate.split("-");
-  const [, endMonth, endDay] = endDate.split("-");
-  const startM = Number(startMonth);
-  const endM = Number(endMonth);
-  const endD = Number(endDay);
 
-  return {
-    month: `${startM}월`,
-    day: startDay,
-    sub: startDate === endDate ? "당일" : `~${endM}/${endD}`,
-  };
+// 연령 그룹 필터 매칭
+function matchesAge(item: LocalInfoItem, age: AgeFilter): boolean {
+  if (!age) return true;
+  const text = `${item.name} ${item.target} ${item.summary}`;
+  const isYouthOnly = /만\s*19~34세|청년|어린이|출산|신생아|임산부/.test(text);
+  const isSeniorOnly =
+    /65세\s*이상|70세\s*이상|기초연금|노인장기요양|어르신|노인\s/.test(text);
+
+  if (age === "70세이상" || age === "65세이상" || age === "60세이상") {
+    return !isYouthOnly;
+  }
+  // "59세이하"
+  return !isSeniorOnly;
 }
 
-// 간단한 아이콘들
-function PinIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
-}
+// 정렬: 유효한 정보 먼저 → 마감일 가까운 순(상시는 뒤쪽) → 같은 마감일이면 게시일 빠른 순
+function sortByDeadlineAndPosted(
+  list: LocalInfoItem[],
+  today: string,
+): LocalInfoItem[] {
+  return [...list].sort((a, b) => {
+    const aDays = getDaysRemaining(a, today);
+    const bDays = getDaysRemaining(b, today);
+    const aExpired = aDays !== null && aDays < 0;
+    const bExpired = bDays !== null && bDays < 0;
+    if (aExpired !== bExpired) return aExpired ? 1 : -1;
 
-function CalendarIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="18" rx="2" />
-      <line x1="16" y1="2" x2="16" y2="6" />
-      <line x1="8" y1="2" x2="8" y2="6" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-  );
+    const aEndSort = a.endDate === "상시" || !a.endDate ? "9999-12-31" : a.endDate;
+    const bEndSort = b.endDate === "상시" || !b.endDate ? "9999-12-31" : b.endDate;
+    const endDiff = aEndSort.localeCompare(bEndSort);
+    if (endDiff !== 0) return endDiff;
+
+    return a.startDate.localeCompare(b.startDate);
+  });
 }
 
 function SearchIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -114,48 +108,35 @@ function SearchIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-// 마감 임박 배지 (0~7일 남은 경우 표시)
-function DeadlineBadge({ daysLeft }: { daysLeft: number | null }) {
-  if (daysLeft === null || daysLeft < 0 || daysLeft > 7) return null;
-  const label = daysLeft === 0 ? "오늘 마감" : `D-${daysLeft} 마감임박`;
-
-  return (
-    <span className="inline-flex shrink-0 items-center rounded-full bg-[#FFF2E2] px-2 py-0.5 text-[10.5px] font-bold text-[#B85414] ring-1 ring-inset ring-[#F3CFA6] tabular-nums">
-      {label}
-    </span>
-  );
-}
-
-// 공식 링크 여부에 따라 명확히 분리된 하단 액션 버튼
-function CardActionLink({
-  link,
-  colorClass,
+// 연락처 또는 "해당공지참조" 링크 렌더링
+function ContactReference({
+  item,
+  linkColor,
 }: {
-  link: string;
-  colorClass: string;
+  item: LocalInfoItem;
+  linkColor: string;
 }) {
-  if (isExternalUrl(link)) {
+  const hasContact = Boolean(item.contact && item.contact.trim().length > 0);
+  const label = hasContact ? item.contact!.trim() : "해당공지참조";
+
+  if (isExternalUrl(item.link)) {
     return (
       <a
-        href={link}
+        href={item.link}
         target="_blank"
         rel="noopener noreferrer"
-        className={`shrink-0 font-bold transition-transform hover:translate-x-0.5 hover:underline ${colorClass}`}
+        className={`font-semibold underline underline-offset-2 transition-opacity hover:opacity-80 ${linkColor}`}
       >
-        공식 안내 보기 ↗
+        {label} ↗
       </a>
     );
   }
 
-  return (
-    <span className="shrink-0 font-medium text-slate-400">
-      공식 링크 준비 중
-    </span>
-  );
+  return <span className="font-medium text-slate-500">{label}</span>;
 }
 
-// 지원금/혜택 카드 (담백한 연두색 계열 통일, 만료 시 회색 + 우측 붉은 안내)
-function BenefitCard({
+// 3줄 요약형 카드 (지원금·혜택: 연두 / 행사·축제: 하늘 / 만료: 회색 + 붉은 안내)
+function CompactInfoCard({
   item,
   daysLeft,
   expired,
@@ -164,229 +145,104 @@ function BenefitCard({
   daysLeft: number | null;
   expired: boolean;
 }) {
+  const isBenefit = item.category === "혜택";
+  const deadlineLabel =
+    !expired && daysLeft !== null && daysLeft >= 0 && daysLeft <= 4
+      ? daysLeft === 0
+        ? "오늘 마감"
+        : `D-${daysLeft} 마감임박`
+      : null;
+
+  const cardTheme = expired
+    ? "border-slate-300 bg-[#F1F3F5]"
+    : isBenefit
+      ? "border-[#B8DBBD] bg-[#F2F9F3] hover:border-[#8BC796] hover:shadow-[0_6px_18px_-8px_rgba(74,143,89,0.22)]"
+      : "border-[#B8D7ED] bg-[#F0F7FC] hover:border-[#85BBE0] hover:shadow-[0_6px_18px_-8px_rgba(45,118,168,0.22)]";
+
+  const linkColor = expired
+    ? "text-slate-600"
+    : isBenefit
+      ? "text-[#246032]"
+      : "text-[#1E608D]";
+
+  const orgLabel = isBenefit ? "주관" : "주관·장소";
+  const extraNote = item.note?.trim()
+    ? `${item.target} · ${item.note.trim()}`
+    : `${item.target} · 세부 제외·제한 사항은 공지 확인`;
+
   return (
     <article
-      className={`flex h-full flex-col justify-between gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-6px_rgba(30,60,45,0.10)] transition-all duration-200 hover:-translate-y-0.5 sm:p-4.5 ${
-        expired
-          ? "border-slate-300 bg-[#F1F3F5]"
-          : "border-[#B8DBBD] bg-[#F2F9F3] hover:border-[#8BC796] hover:shadow-[0_10px_24px_-10px_rgba(74,143,89,0.22)]"
-      }`}
+      className={`rounded-xl border px-4 py-3 shadow-[0_2px_10px_-6px_rgba(25,45,60,0.08)] transition-all duration-150 ${cardTheme}`}
     >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset ${
-                expired
-                  ? "bg-slate-200/80 text-slate-600 ring-slate-300"
-                  : "bg-[#E2F2E5] text-[#286336] ring-[#C0E1C6]"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  expired ? "bg-slate-400" : "bg-[#5AA86A]"
-                }`}
-              />
-              지원금 · 혜택
-            </span>
-            {!expired && <DeadlineBadge daysLeft={daysLeft} />}
-          </div>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 tabular-nums">
-            <CalendarIcon className="h-3 w-3" />
-            {formatPeriod(item.startDate, item.endDate)}
-          </span>
-        </div>
-
-        {/* 제목 + 만료 시 우측 붉은 안내 */}
-        <div className="mt-2 flex items-center justify-between gap-2">
+      {/* 1줄: 제목 + 핵심 내용 요약 (좌) / 기간 + D-Day 또는 만료 안내 (우) */}
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-baseline gap-2">
           <h3
-            className={`min-w-0 truncate text-base font-bold tracking-tight sm:text-[17px] ${
+            className={`shrink-0 text-[15px] font-bold tracking-tight ${
               expired ? "text-slate-700" : "text-slate-900"
             }`}
           >
             {item.name}
           </h3>
+          <span className="truncate text-[13px] text-slate-600">
+            {item.summary}
+          </span>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 text-[11.5px] tabular-nums">
           {expired && (
-            <span className="shrink-0 text-[11px] font-bold text-red-600">
-              최신 내용 확인 요망
+            <span className="font-bold text-red-600">최신 내용 확인 요망</span>
+          )}
+          {deadlineLabel && (
+            <span className="rounded-full bg-[#FFF2E2] px-2 py-0.5 text-[10.5px] font-bold text-[#B85414] ring-1 ring-inset ring-[#F3CFA6]">
+              {deadlineLabel}
             </span>
           )}
-        </div>
-
-        {/* 대상자 강조 배지 */}
-        <div
-          className={`mt-2 flex items-center gap-2 rounded-xl px-3 py-2 ring-1 ring-inset ${
-            expired
-              ? "bg-slate-200/70 ring-slate-300"
-              : "bg-[#E5F4E7] ring-[#C3E2C8]"
-          }`}
-        >
           <span
-            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white ${
-              expired ? "bg-slate-500" : "bg-[#4E965E]"
+            className={`font-medium ${
+              expired ? "text-slate-500" : "text-slate-700"
             }`}
           >
-            대상
-          </span>
-          <span
-            className={`truncate text-sm font-bold ${
-              expired ? "text-slate-700" : "text-[#1F4F2B]"
-            }`}
-          >
-            {item.target}
-          </span>
-        </div>
-
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-700">
-          {item.summary}
-        </p>
-      </div>
-
-      <div
-        className={`flex items-center justify-between gap-2 border-t pt-2.5 text-[11px] ${
-          expired ? "border-slate-300/80" : "border-[#D7EBD9]"
-        }`}
-      >
-        <span className="inline-flex min-w-0 items-center gap-1 text-slate-600">
-          <PinIcon
-            className={`h-3.5 w-3.5 shrink-0 ${
-              expired ? "text-slate-500" : "text-[#4E965E]"
-            }`}
-          />
-          <span className="truncate">{item.location}</span>
-        </span>
-        <CardActionLink
-          link={item.link}
-          colorClass={expired ? "text-slate-600" : "text-[#286336]"}
-        />
-      </div>
-    </article>
-  );
-}
-
-// 행사/축제 카드 (담백한 하늘색 계열 통일, 만료 시 회색 + 우측 붉은 안내)
-function EventCard({
-  item,
-  daysLeft,
-  expired,
-}: {
-  item: LocalInfoItem;
-  daysLeft: number | null;
-  expired: boolean;
-}) {
-  const dateInfo = parseEventDate(item.startDate, item.endDate);
-
-  return (
-    <article
-      className={`flex h-full overflow-hidden rounded-2xl border shadow-[0_4px_14px_-6px_rgba(30,55,75,0.10)] transition-all duration-200 hover:-translate-y-0.5 ${
-        expired
-          ? "border-slate-300 bg-[#F1F3F5]"
-          : "border-[#B8D7ED] bg-[#F0F7FC] hover:border-[#85BBE0] hover:shadow-[0_10px_24px_-10px_rgba(45,118,168,0.22)]"
-      }`}
-    >
-      {/* 왼쪽 날짜 박스 */}
-      <div
-        className={`flex w-20 shrink-0 flex-col items-center justify-center px-2 py-3 text-center sm:w-[88px] ${
-          expired
-            ? "border-r border-slate-300/80 bg-[#E4E7EB]"
-            : "border-r border-[#D0E6F5] bg-[#E2F1FB]"
-        }`}
-      >
-        <span
-          className={`text-xs font-bold ${
-            expired ? "text-slate-600" : "text-[#1E608D]"
-          }`}
-        >
-          {dateInfo.month}
-        </span>
-        <span
-          className={`mt-0.5 text-3xl leading-none font-extrabold tracking-tight tabular-nums sm:text-[34px] ${
-            expired ? "text-slate-700" : "text-[#134263]"
-          }`}
-        >
-          {dateInfo.day}
-        </span>
-        <span
-          className={`mt-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold ring-1 tabular-nums ${
-            expired
-              ? "text-slate-600 ring-slate-300"
-              : "text-[#1E608D] ring-[#C3DFEE]"
-          }`}
-        >
-          {dateInfo.sub}
-        </span>
-      </div>
-
-      {/* 오른쪽 정보 영역 */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
-                  expired
-                    ? "bg-slate-200/80 text-slate-600 ring-slate-300"
-                    : "bg-[#DFEFFA] text-[#1D5F8A] ring-[#C1DFEF]"
-                }`}
-              >
-                행사 · 축제
-              </span>
-              {!expired && <DeadlineBadge daysLeft={daysLeft} />}
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600">
-              {item.target}
-            </span>
-          </div>
-
-          {/* 제목 + 만료 시 우측 붉은 안내 */}
-          <div className="mt-1.5 flex items-center justify-between gap-2">
-            <h3
-              className={`min-w-0 truncate text-base font-bold tracking-tight sm:text-[17px] ${
-                expired ? "text-slate-700" : "text-slate-900"
-              }`}
-            >
-              {item.name}
-            </h3>
-            {expired && (
-              <span className="shrink-0 text-[11px] font-bold text-red-600">
-                최신 내용 확인 요망
-              </span>
-            )}
-          </div>
-
-          <p className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-xs font-medium text-slate-700">
-            <PinIcon
-              className={`h-3.5 w-3.5 shrink-0 ${
-                expired ? "text-slate-500" : "text-[#3A84B5]"
-              }`}
-            />
-            <span className="truncate">{item.location}</span>
-          </p>
-
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-            {item.summary}
-          </p>
-        </div>
-
-        <div
-          className={`flex items-center justify-between gap-2 border-t pt-2 text-[11px] ${
-            expired ? "border-slate-300/80" : "border-[#D5E8F5]"
-          }`}
-        >
-          <span className="truncate text-slate-600 tabular-nums">
             {formatPeriod(item.startDate, item.endDate)}
           </span>
-          <CardActionLink
-            link={item.link}
-            colorClass={expired ? "text-slate-600" : "text-[#1E608D]"}
-          />
         </div>
       </div>
+
+      {/* 2줄: 주관 기관·부처 + 연락처 */}
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-slate-700">
+        <span>
+          <strong className="font-semibold text-slate-800">{orgLabel}:</strong>{" "}
+          {item.location}
+        </span>
+        <span className="text-slate-300" aria-hidden="true">
+          |
+        </span>
+        <span>
+          <strong className="font-semibold text-slate-800">연락처:</strong>{" "}
+          <ContactReference item={item} linkColor={linkColor} />
+        </span>
+      </div>
+
+      {/* 3줄: 대상·지역·제외/제한/주의사항 */}
+      <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
+        <span className="font-semibold text-slate-600">참조:</span>{" "}
+        {extraNote}
+      </p>
     </article>
   );
 }
 
-const REGIONS: RegionFilter[] = ["전체", "성남", "경기", "전국"];
+const REGION_OPTIONS: Exclude<RegionFilter, null>[] = [
+  "전국민",
+  "경기도민",
+  "성남시민",
+];
+const AGE_OPTIONS: Exclude<AgeFilter, null>[] = [
+  "70세이상",
+  "65세이상",
+  "60세이상",
+  "59세이하",
+];
 
 export default function HomeInfoBoard({
   benefits,
@@ -398,34 +254,39 @@ export default function HomeInfoBoard({
   today: string;
 }) {
   const [query, setQuery] = useState("");
-  const [region, setRegion] = useState<RegionFilter>("전체");
-  const [activeOnly, setActiveOnly] = useState(false);
+  const [region, setRegion] = useState<RegionFilter>(null);
+  const [validOnly, setValidOnly] = useState(false);
+  const [age, setAge] = useState<AgeFilter>(null);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("benefits");
   const [showExpiredBenefits, setShowExpiredBenefits] = useState(false);
   const [showExpiredEvents, setShowExpiredEvents] = useState(false);
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const filterList = (list: LocalInfoItem[]) =>
-    list.filter((item) => {
+  const applyFilters = (list: LocalInfoItem[]) => {
+    const matched = list.filter((item) => {
       if (!matchesRegion(item, region)) return false;
+      if (!matchesAge(item, age)) return false;
       const daysLeft = getDaysRemaining(item, today);
       const expired = daysLeft !== null && daysLeft < 0;
-      if (activeOnly && expired) return false;
+      if (validOnly && expired) return false;
       if (!normalizedQuery) return true;
       const haystack =
-        `${item.name} ${item.location} ${item.target} ${item.summary}`.toLowerCase();
+        `${item.name} ${item.location} ${item.target} ${item.summary} ${item.note ?? ""}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
+    return sortByDeadlineAndPosted(matched, today);
+  };
 
   const filteredBenefits = useMemo(
-    () => filterList(benefits),
+    () => applyFilters(benefits),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [benefits, region, activeOnly, normalizedQuery, today],
+    [benefits, region, validOnly, age, normalizedQuery, today],
   );
   const filteredEvents = useMemo(
-    () => filterList(events),
+    () => applyFilters(events),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [events, region, activeOnly, normalizedQuery, today],
+    [events, region, validOnly, age, normalizedQuery, today],
   );
 
   const activeBenefits = filteredBenefits.filter((item) => {
@@ -447,22 +308,36 @@ export default function HomeInfoBoard({
   });
 
   const hasFilters =
-    normalizedQuery.length > 0 || region !== "전체" || activeOnly;
+    normalizedQuery.length > 0 || region !== null || validOnly || age !== null;
+
+  const isBenefitsTab = activeTab === "benefits";
+  const currentActive = isBenefitsTab ? activeBenefits : activeEvents;
+  const currentExpired = isBenefitsTab ? expiredBenefits : expiredEvents;
+  const showCurrentExpired = isBenefitsTab
+    ? showExpiredBenefits
+    : showExpiredEvents;
+  const toggleCurrentExpired = () => {
+    if (isBenefitsTab) {
+      setShowExpiredBenefits((prev) => !prev);
+    } else {
+      setShowExpiredEvents((prev) => !prev);
+    }
+  };
 
   return (
-    <div className="space-y-6">
-      {/* 검색창 + 지역/상태 필터 바 */}
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.06)] sm:flex-row sm:items-center sm:justify-between">
-        {/* 검색창 */}
-        <div className="relative flex-1">
+    <div className="space-y-4">
+      {/* 검색창 + 2그룹 조회 범위 선택 (AND 조건) */}
+      <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.06)]">
+        {/* 검색어 직접 입력 */}
+        <div className="relative">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="지원금, 행사명, 대상, 장소 검색..."
+            placeholder="지원금, 행사명, 기관, 대상 검색..."
             aria-label="지원금 및 행사 검색"
-            className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pr-8 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#78B987] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pr-9 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#78B987] focus:bg-white focus:outline-none"
           />
           {query && (
             <button
@@ -476,154 +351,140 @@ export default function HomeInfoBoard({
           )}
         </div>
 
-        {/* 지역 필터 + 유효한 정보만 보기 */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {REGIONS.map((itemRegion) => (
+        {/* 두 선택 그룹 + 우측 "유효정보만"(연분홍 그라데이션) & "선택 초기화" */}
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-0.5 text-[11px] font-semibold text-slate-600">
+              검색 대상 :
+            </span>
+            {REGION_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setRegion((prev) => (prev === opt ? null : opt))}
+                aria-pressed={region === opt}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  region === opt
+                    ? "bg-[#3C8350] text-white shadow-xs"
+                    : "bg-[#EEF6F0] text-[#286336] hover:bg-[#DFEFE2]"
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+
+            <span
+              className="mx-1 hidden h-4 w-px bg-slate-200 sm:inline-block"
+              aria-hidden="true"
+            />
+
+            <span className="mr-0.5 text-[11px] font-semibold text-slate-600">
+              연령 :
+            </span>
+            {AGE_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setAge((prev) => (prev === opt ? null : opt))}
+                aria-pressed={age === opt}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  age === opt
+                    ? "bg-[#1E608D] text-white shadow-xs"
+                    : "bg-[#EBF4FB] text-[#1E608D] hover:bg-[#DAEBF7]"
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+
+          {/* 우측: 유효정보만(연분홍 그라데이션) + 선택 초기화 */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
-              key={itemRegion}
               type="button"
-              onClick={() => setRegion(itemRegion)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                region === itemRegion
-                  ? "bg-[#3C8350] text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              onClick={() => setValidOnly((prev) => !prev)}
+              aria-pressed={validOnly}
+              className={`rounded-full px-3.5 py-1 text-xs font-bold transition-all ${
+                validOnly
+                  ? "bg-gradient-to-r from-[#E46E97] via-[#DD5F8B] to-[#CE4D7B] text-white shadow-sm ring-1 ring-[#C64572]"
+                  : "bg-gradient-to-r from-[#FDEBF1] via-[#FADCE6] to-[#F5CDDB] text-[#8E3556] ring-1 ring-[#ECC1D0] hover:from-[#FBDDE7] hover:to-[#F1BFCF]"
               }`}
             >
-              {itemRegion}
+              {validOnly ? "✓ 유효정보만" : "유효정보만"}
             </button>
-          ))}
-          <span
-            className="mx-0.5 hidden h-4 w-px bg-slate-200 sm:inline-block"
-            aria-hidden="true"
-          />
-          <button
-            type="button"
-            onClick={() => setActiveOnly((prev) => !prev)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeOnly
-                ? "bg-[#1E608D] text-white shadow-xs"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            {activeOnly ? "✓ 유효 정보만" : "유효 정보만"}
-          </button>
-          {hasFilters && (
+
             <button
               type="button"
               onClick={() => {
                 setQuery("");
-                setRegion("전체");
-                setActiveOnly(false);
+                setRegion(null);
+                setValidOnly(false);
+                setAge(null);
               }}
-              className="px-2 py-1 text-[11px] font-medium text-slate-500 underline underline-offset-2 hover:text-slate-800"
+              disabled={!hasFilters}
+              className={`text-[11px] font-semibold underline underline-offset-2 transition-colors ${
+                hasFilters
+                  ? "text-slate-600 hover:text-slate-900"
+                  : "cursor-default text-slate-300 no-underline"
+              }`}
             >
-              초기화
+              선택 초기화
             </button>
-          )}
+          </div>
         </div>
       </div>
 
-      {/* 지원금/혜택 정보 섹션 */}
-      <section
-        id="benefits"
-        aria-labelledby="benefits-heading"
-        className="scroll-mt-14"
-      >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded-full bg-[#5AA86A]" />
-            <h2
-              id="benefits-heading"
-              className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg"
-            >
-              지원금/혜택 정보
-            </h2>
-          </div>
-          <span className="rounded-full bg-[#E5F4E7] px-2.5 py-0.5 text-xs font-semibold text-[#286336] ring-1 ring-inset ring-[#C0E1C6] tabular-nums">
+      {/* 본문 헤더 한 줄 배치: 좌측 "지원금·혜택 [유효 ?건]" / 우측 "행사·축제 [유효 ?건]" (클릭 즉시 전환) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <button
+          id="benefits"
+          type="button"
+          onClick={() => setActiveTab("benefits")}
+          aria-pressed={isBenefitsTab}
+          className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all ${
+            isBenefitsTab
+              ? "bg-[#EAF5EC] ring-1 ring-[#B8DBBD]"
+              : "opacity-75 hover:bg-white hover:opacity-100"
+          }`}
+        >
+          <span className="h-4 w-1 rounded-full bg-[#5AA86A]" />
+          <span className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+            지원금·혜택
+          </span>
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#286336] ring-1 ring-inset ring-[#C0E1C6] tabular-nums">
             유효 {activeBenefits.length}건
-            {!activeOnly && expiredBenefits.length > 0
-              ? ` · 지난 ${expiredBenefits.length}건`
-              : ""}
           </span>
-        </div>
+        </button>
 
-        {activeBenefits.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            {activeBenefits.map((item) => (
-              <BenefitCard
-                key={String(item.id)}
-                item={item}
-                daysLeft={getDaysRemaining(item, today)}
-                expired={false}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-6 text-center text-sm text-slate-500">
-            조건에 맞는 현재 유효한 지원금/혜택 정보가 없습니다.
-          </div>
-        )}
-
-        {/* 지난 지원금/혜택 접어두기 / 펼쳐보기 */}
-        {!activeOnly && expiredBenefits.length > 0 && (
-          <div className="mt-3">
-            <button
-              type="button"
-              onClick={() => setShowExpiredBenefits((prev) => !prev)}
-              aria-expanded={showExpiredBenefits}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-300/90 bg-[#EEF1F4] px-4 py-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#E4E8ED]"
-            >
-              <span>
-                지난 지원금/혜택 {expiredBenefits.length}건{" "}
-                {showExpiredBenefits ? "접기" : "펼쳐보기"}
-              </span>
-              <span aria-hidden="true">{showExpiredBenefits ? "▴" : "▾"}</span>
-            </button>
-
-            {showExpiredBenefits && (
-              <div className="mt-3 grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                {expiredBenefits.map((item) => (
-                  <BenefitCard
-                    key={String(item.id)}
-                    item={item}
-                    daysLeft={getDaysRemaining(item, today)}
-                    expired
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* 이번 달 행사/축제 섹션 */}
-      <section
-        id="events"
-        aria-labelledby="events-heading"
-        className="scroll-mt-14"
-      >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded-full bg-[#3A84B5]" />
-            <h2
-              id="events-heading"
-              className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg"
-            >
-              이번 달 행사/축제
-            </h2>
-          </div>
-          <span className="rounded-full bg-[#E2F1FB] px-2.5 py-0.5 text-xs font-semibold text-[#1E608D] ring-1 ring-inset ring-[#C1DFEF] tabular-nums">
+        <button
+          id="events"
+          type="button"
+          onClick={() => setActiveTab("events")}
+          aria-pressed={!isBenefitsTab}
+          className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all ${
+            !isBenefitsTab
+              ? "bg-[#E6F2FA] ring-1 ring-[#B8D7ED]"
+              : "opacity-75 hover:bg-white hover:opacity-100"
+          }`}
+        >
+          <span className="h-4 w-1 rounded-full bg-[#3A84B5]" />
+          <span className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+            행사·축제
+          </span>
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#1E608D] ring-1 ring-inset ring-[#C1DFEF] tabular-nums">
             유효 {activeEvents.length}건
-            {!activeOnly && expiredEvents.length > 0
-              ? ` · 지난 ${expiredEvents.length}건`
-              : ""}
           </span>
-        </div>
+        </button>
+      </div>
 
-        {activeEvents.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            {activeEvents.map((item) => (
-              <EventCard
+      {/* 선택된 카테고리의 3줄 요약 카드 목록 (스크롤 최소화!) */}
+      <section
+        aria-label={isBenefitsTab ? "지원금·혜택 목록" : "행사·축제 목록"}
+      >
+        {currentActive.length > 0 ? (
+          <div className="space-y-2.5">
+            {currentActive.map((item) => (
+              <CompactInfoCard
                 key={String(item.id)}
                 item={item}
                 daysLeft={getDaysRemaining(item, today)}
@@ -632,31 +493,33 @@ export default function HomeInfoBoard({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-5 text-center text-sm text-slate-500">
-            현재 진행 중인 행사/축제가 없습니다.
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-5 py-5 text-center text-sm text-slate-500">
+            {isBenefitsTab
+              ? "선택하신 조건에 맞는 유효한 지원금·혜택 정보가 없습니다."
+              : "현재 진행 중인 행사·축제가 없습니다."}
           </div>
         )}
 
-        {/* 지난 행사/축제 접어두기 / 펼쳐보기 */}
-        {!activeOnly && expiredEvents.length > 0 && (
-          <div className="mt-3">
+        {/* 지난 정보 접어두기 / 펼쳐보기 */}
+        {!validOnly && currentExpired.length > 0 && (
+          <div className="mt-2.5">
             <button
               type="button"
-              onClick={() => setShowExpiredEvents((prev) => !prev)}
-              aria-expanded={showExpiredEvents}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-300/90 bg-[#EEF1F4] px-4 py-2.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#E4E8ED]"
+              onClick={toggleCurrentExpired}
+              aria-expanded={showCurrentExpired}
+              className="flex w-full items-center justify-between rounded-xl border border-slate-300/90 bg-[#EEF1F4] px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#E4E8ED]"
             >
               <span>
-                지난 행사/축제 {expiredEvents.length}건{" "}
-                {showExpiredEvents ? "접기" : "펼쳐보기"}
+                지난 {isBenefitsTab ? "지원금·혜택" : "행사·축제"}{" "}
+                {currentExpired.length}건{" "}
+                {showCurrentExpired ? "접기" : "펼쳐보기"}
               </span>
-              <span aria-hidden="true">{showExpiredEvents ? "▴" : "▾"}</span>
+              <span aria-hidden="true">{showCurrentExpired ? "▴" : "▾"}</span>
             </button>
-
-            {showExpiredEvents && (
-              <div className="mt-3 grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                {expiredEvents.map((item) => (
-                  <EventCard
+            {showCurrentExpired && (
+              <div className="mt-2.5 space-y-2.5">
+                {currentExpired.map((item) => (
+                  <CompactInfoCard
                     key={String(item.id)}
                     item={item}
                     daysLeft={getDaysRemaining(item, today)}
@@ -668,6 +531,9 @@ export default function HomeInfoBoard({
           </div>
         )}
       </section>
+
+      {/* 개선의견(안) 접수창 */}
+      <FeedbackBox />
     </div>
   );
 }
