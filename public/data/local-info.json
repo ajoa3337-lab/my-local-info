@@ -1,7 +1,7 @@
 {
   "region": "성남시",
   "source": "공공데이터포털 (data.go.kr)",
-  "lastUpdated": "2026-12-30T17:49:11+09:00",
+  "lastUpdated": "2026-12-31T07:32:00+09:00",
   "items": [
     {
       "id": 105100000001,
@@ -225,6 +225,23 @@
       ],
       "summary": "건강취약계층 맞춤형 방문건강관리 지원",
       "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001621&bnefType=all&svcId=611000000115"
+    },
+    {
+      "id": 641000000139,
+      "name": "경기도 어린이청소년 교통비 지원",
+      "category": "혜택",
+      "startDate": "2026-12-31",
+      "endDate": "상시",
+      "location": "경기도",
+      "contact": "경기교통공사 1577-8459",
+      "target": "주민등록상 주소지가 경기도인 만 6~18세 어린이 및 청소년",
+      "note": "",
+      "regionTag": "경기도민",
+      "ageGroups": [
+        "59세이하"
+      ],
+      "summary": "어린이·청소년 교통비 환급 및 공유자전거 할인",
+      "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002200&bnefType=all&svcId=641000000139"
     }
   ]
 }
