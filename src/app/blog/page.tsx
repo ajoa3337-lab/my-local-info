@@ -50,7 +50,7 @@ export default function BlogListPage() {
               ajoa 소식통
             </Link>
             <p className="mt-1 text-xs font-medium text-[#36565C] sm:text-sm">
-              {data.region} 행사·지원금 소식을 쉽게 풀어쓴 블로그 글 모음입니다.
+              관심사와 일상·자격증·생활 이야기를 자유롭게 기록하는 개인 블로그입니다.
             </p>
           </div>
           <Link

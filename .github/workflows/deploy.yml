@@ -35,20 +35,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/fetch-public-data.js
 
-      - name: 블로그 글 생성
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/generate-blog-post.js
-
       - name: 변경사항 커밋 및 푸시
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          if [ -n "$(git status --porcelain public/data/local-info.json src/content/posts)" ]; then
+          if [ -n "$(git status --porcelain public/data/local-info.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data/local-info.json src/content/posts/
-            git commit -m "자동 업데이트: 공공데이터 수집 및 블로그 글 생성"
+            git add public/data/local-info.json
+            git commit -m "자동 업데이트: 공공데이터 수집"
             git push
           else
             echo "변경사항이 없어 커밋을 건너뜁니다."
