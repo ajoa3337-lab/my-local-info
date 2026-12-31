@@ -197,12 +197,6 @@ export default async function BlogPostPage({
             )}
           </div>
 
-          {post.summary && (
-            <p className="mt-1 text-sm leading-snug text-slate-500">
-              {post.summary}
-            </p>
-          )}
-
           {post.tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {post.tags.map((tag) => (
