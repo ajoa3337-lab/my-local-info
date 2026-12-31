@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "ajoa 소식통 | 성남시 생활 정보",
   description:
-    "성남시와 경기도의 지원금·혜택 정보와 행사·축제 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
+    "성남시·경기도·서울시·전국민의 지원금·혜택 정보와 교육·신청 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
   alternates: {
     canonical: "/",
   },
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
     siteName: "ajoa 소식통",
     title: "ajoa 소식통 | 성남시 생활 정보",
     description:
-      "성남시와 경기도의 지원금·혜택 정보와 행사·축제 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
+      "성남시·경기도·서울시·전국민의 지원금·혜택 정보와 교육·신청 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
     url: "/",
   },
   twitter: {
     card: "summary",
     title: "ajoa 소식통 | 성남시 생활 정보",
     description:
-      "성남시와 경기도의 지원금·혜택 정보와 행사·축제 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
+      "성남시·경기도·서울시·전국민의 지원금·혜택 정보와 교육·신청 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
   },
 };
 

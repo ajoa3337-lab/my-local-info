@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import {
+import FeedbackBox, {
   GOOGLE_FORM_VIEW_URL,
   type FeedbackEntry,
 } from "@/components/FeedbackBox";
@@ -10,6 +10,9 @@ import {
 // 연결된 Google 시트 읽기 전용 CSV 주소 (방문자는 보기만 가능, 수정/삭제 불가)
 const GOOGLE_SHEET_CSV_URL =
   "https://docs.google.com/spreadsheets/d/1OcutujrBxyPpHj5BcOe5dmllzb29m9raQiwT6jAxhYg/gviz/tq?tqx=out:csv";
+// 운영자 본인 Google 계정으로 로그인된 경우에만 수정·삭제 가능 (Google이 권한 보호)
+const GOOGLE_SHEET_EDIT_URL =
+  "https://docs.google.com/spreadsheets/d/1OcutujrBxyPpHj5BcOe5dmllzb29m9raQiwT6jAxhYg/edit";
 
 // 간단한 CSV 파서 (따옴표·쉼표·줄바꿈 안전 처리)
 function parseCsvRows(csvText: string): string[][] {
@@ -115,7 +118,9 @@ async function fetchSheetEntries(): Promise<FeedbackEntry[]> {
       category: (r[1] ?? "").trim() || "기타",
       content: (r[2] ?? "").trim(),
       status: normalizeStatus(r[3] ?? ""),
-      appliedAt: (r[4] ?? "").trim() || "-",
+      appliedAt: (r[4] ?? "").trim()
+        ? formatTimestampToDate(r[4] ?? "")
+        : "-",
       note: (r[5] ?? "").trim() || "검토 대기 중",
     }))
     .reverse(); // 최신 접수 건이 위로 오도록 표시
@@ -143,6 +148,13 @@ export default function FeedbackStatusPage() {
       setLoading(false);
     }
   }, []);
+
+  // 입력 직후 Google 폼 → 시트 반영 시간을 고려해 2.5초 뒤 자동 새로고침
+  const handleAfterSubmit = useCallback(() => {
+    window.setTimeout(() => {
+      void loadSheetEntries();
+    }, 2500);
+  }, [loadSheetEntries]);
 
   useEffect(() => {
     let active = true;
@@ -179,11 +191,16 @@ export default function FeedbackStatusPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#E57399]" />
               개선의견 임시 접수창 (~2.2 화)
             </span>
-            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#163438] sm:text-3xl">
-              <Link href="/" className="hover:opacity-85">
+            <h1 className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tracking-tight text-[#163438]">
+              <Link
+                href="/"
+                className="text-2xl font-extrabold hover:opacity-85 sm:text-4xl"
+              >
                 ajoa 소식통
-              </Link>{" "}
-              · 접수 및 진행 현황
+              </Link>
+              <span className="text-lg font-bold text-[#2E545A] sm:text-2xl">
+                · 접수~진행 현황 공유
+              </span>
             </h1>
             <p className="mt-1 text-xs font-medium text-[#36565C] sm:text-sm">
               남겨주신 소중한 의견을 검토하여 3.1(월) 오후 1시 1차 오픈에
@@ -228,7 +245,7 @@ export default function FeedbackStatusPage() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-medium text-slate-500 tabular-nums">
               총 {visibleEntries.length}건
             </span>
@@ -240,6 +257,15 @@ export default function FeedbackStatusPage() {
             >
               {loading ? "불러오는 중..." : "새로고침"}
             </button>
+            <a
+              href={GOOGLE_SHEET_EDIT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#DCC9B4] bg-[#F7F1E9] px-3 py-1 text-xs font-semibold text-[#6E4F35] transition-colors hover:bg-[#EFE5D8]"
+              title="운영자 Google 계정으로 로그인된 경우에만 수정·삭제할 수 있습니다"
+            >
+              운영자 수정·삭제(시트) ↗
+            </a>
           </div>
         </div>
 
@@ -297,7 +323,7 @@ export default function FeedbackStatusPage() {
                     <td className="px-3 py-3 text-center">
                       <StatusBadge status={entry.status} />
                     </td>
-                    <td className="px-3 py-3 text-xs text-slate-600 tabular-nums">
+                    <td className="px-3 py-3 text-xs whitespace-nowrap text-slate-600 tabular-nums">
                       {entry.appliedAt}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600">
@@ -311,15 +337,18 @@ export default function FeedbackStatusPage() {
         </div>
 
         <p className="text-[11px] text-slate-400">
-          * Google 시트와 실시간 읽기 전용으로 연동되어 있으며, 수정·삭제
-          권한은 운영자에게만 있습니다.
+          * 방문자는 조회·의견 입력만 가능하며, 수정·삭제는 운영자 본인 Google
+          계정으로 보호된 시트에서만 할 수 있습니다.
         </p>
+
+        {/* 표 바로 아래 개선의견 입력창 (입력 후 자동 새로고침으로 즉시 반영 확인) */}
+        <FeedbackBox hideStatusLink onSubmitted={handleAfterSubmit} />
       </main>
 
       <footer className="border-t border-slate-200/80 bg-white">
         <div className="mx-auto max-w-5xl px-5 py-4 text-xs text-slate-500 sm:px-6">
           <span className="font-bold text-slate-800">ajoa 소식통</span> ·
-          개선의견 접수 진행 현황 (Google Forms · Sheets 연동)
+          접수~진행 현황 공유 (Google Forms · Sheets 연동)
         </div>
       </footer>
     </div>

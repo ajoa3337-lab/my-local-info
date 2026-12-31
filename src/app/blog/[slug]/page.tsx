@@ -153,7 +153,7 @@ export default async function BlogPostPage({
           <div className="flex items-center gap-2">
             <Link
               href="/blog"
-              className="rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-semibold text-[#1C383B] transition-colors hover:bg-white"
+              className="rounded-full border border-[#DCC9B4] bg-[#F7F1E9] px-3 py-1 text-xs font-semibold text-[#5C4028] transition-colors hover:bg-[#EFE5D8]"
             >
               ← 블로그 목록
             </Link>
@@ -167,7 +167,7 @@ export default async function BlogPostPage({
           className={`rounded-2xl border p-5 shadow-[0_6px_24px_-8px_rgba(30,55,75,0.10)] sm:p-8 ${
             outdated
               ? "border-slate-300 border-t-4 border-t-slate-400 bg-[#F8F9FA]"
-              : "border-[#B8D7ED] border-t-4 border-t-[#3A84B5] bg-white"
+              : "border-[#DCC9B4] border-t-4 border-t-[#9E7855] bg-[#FDFBF8]"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -175,7 +175,7 @@ export default async function BlogPostPage({
               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset ${
                 outdated
                   ? "bg-slate-200/80 text-slate-600 ring-slate-300"
-                  : "bg-[#DFEFFA] text-[#1D5F8A] ring-[#C1DFEF]"
+                  : "bg-[#F4EAE0] text-[#6E4F35] ring-[#DEC9B3]"
               }`}
             >
               {post.category}
@@ -231,13 +231,13 @@ export default async function BlogPostPage({
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
             <Link
               href="/blog"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCC9B4] bg-[#F7F1E9] px-4 py-2.5 text-sm font-semibold text-[#5C4028] transition-colors hover:bg-[#EFE5D8]"
             >
               ← 블로그 목록으로
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-sky-700"
+              className="inline-flex items-center justify-center rounded-xl bg-[#9E7855] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#846243]"
             >
               메인 페이지로 →
             </Link>

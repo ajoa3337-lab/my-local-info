@@ -93,15 +93,22 @@ function MicIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-const CATEGORIES: FeedbackCategory[] = [
-  "지원금·혜택",
-  "행사·축제",
-  "블로그",
-  "화면·기능",
-  "진심 응원글",
+// 화면 표시용 라벨은 "교육·신청"으로 보여주되, 기존 Google 폼 드롭다운 값("행사·축제")과 호환되도록 유지
+const CATEGORY_OPTIONS: Array<{ value: FeedbackCategory; label: string }> = [
+  { value: "지원금·혜택", label: "지원금·혜택" },
+  { value: "행사·축제", label: "교육·신청" },
+  { value: "블로그", label: "블로그" },
+  { value: "화면·기능", label: "화면·기능" },
+  { value: "진심 응원글", label: "진심 응원글" },
 ];
 
-export default function FeedbackBox() {
+export default function FeedbackBox({
+  onSubmitted,
+  hideStatusLink = false,
+}: {
+  onSubmitted?: () => void;
+  hideStatusLink?: boolean;
+}) {
   const [category, setCategory] = useState<FeedbackCategory>("지원금·혜택");
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
@@ -178,8 +185,11 @@ export default function FeedbackBox() {
 
       setText("");
       setSubmittedNotice(
-        "소중한 의견이 정상적으로 접수되었습니다! 잠시 후 진행 현황에서 확인하실 수 있어요.",
+        hideStatusLink
+          ? "소중한 의견이 정상적으로 접수되었습니다! 잠시 후 위 목록에 자동으로 표시됩니다."
+          : "소중한 의견이 정상적으로 접수되었습니다! 잠시 후 진행 현황에서 확인하실 수 있어요.",
       );
+      onSubmitted?.();
     } catch {
       setPopupMessage(
         "접수 중 일시적인 네트워크 오류가 발생했습니다. 잠시 후 다시 시도하거나 오른쪽 '구글 폼 직접 열기'를 이용해 주세요.",
@@ -217,9 +227,11 @@ export default function FeedbackBox() {
             >
               구글 폼 직접 열기 ↗
             </a>
-            <Link href="/feedback" className="text-[#1E608D] hover:underline">
-              접수·진행 현황 보기 →
-            </Link>
+            {!hideStatusLink && (
+              <Link href="/feedback" className="text-[#1E608D] hover:underline">
+                접수·진행 현황 보기 →
+              </Link>
+            )}
           </div>
         </div>
 
@@ -233,9 +245,9 @@ export default function FeedbackBox() {
             aria-label="의견 분류"
             className="shrink-0 rounded-xl border border-slate-200 bg-[#F8FAFC] px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-[#78B987] focus:outline-none"
           >
-            {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
+            {CATEGORY_OPTIONS.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                {cat.label}
               </option>
             ))}
           </select>
@@ -282,10 +294,15 @@ export default function FeedbackBox() {
         )}
         {submittedNotice && (
           <p className="mt-1.5 text-[11.5px] font-medium text-[#286336]">
-            {submittedNotice}{" "}
-            <Link href="/feedback" className="underline underline-offset-2">
-              현황 확인
-            </Link>
+            {submittedNotice}
+            {!hideStatusLink && (
+              <>
+                {" "}
+                <Link href="/feedback" className="underline underline-offset-2">
+                  현황 확인
+                </Link>
+              </>
+            )}
           </p>
         )}
       </section>

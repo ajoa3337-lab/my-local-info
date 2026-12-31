@@ -37,7 +37,9 @@ export default function BlogListPage() {
   const today = getTodayKST();
   const posts = getAllPosts();
   const benefitCount = data.items.filter((item) => item.category === "혜택").length;
-  const eventCount = data.items.filter((item) => item.category === "행사").length;
+  const eventCount = data.items.filter(
+    (item) => item.category === "행사" || item.category === "교육",
+  ).length;
   const latestUpdatedIso = getLatestUpdatedIso(data.lastUpdated);
   const updatedText = formatUpdatedAt(latestUpdatedIso);
 
@@ -56,8 +58,8 @@ export default function BlogListPage() {
 
         <div className="relative mx-auto flex max-w-5xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-6">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#2C5A52]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3A84B5]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DEC9B3] bg-[#F7F1E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E4F35]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#9E7855]" />
               개인 기록 · 관심사 블로그
             </span>
             <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#163438] sm:text-4xl">
@@ -75,9 +77,9 @@ export default function BlogListPage() {
             <div className="flex shrink-0 items-center gap-2">
               <Link
                 href="/#benefits"
-                className="min-w-[76px] rounded-xl border border-[#C3DFC7] bg-white/80 px-3 py-2 text-center shadow-xs transition-colors hover:bg-white"
+                className="min-w-[76px] rounded-xl border border-[#B8DBBD] bg-[#EEF7EF] px-3 py-2 text-center shadow-xs transition-colors hover:bg-[#E2F2E4]"
               >
-                <span className="block text-[10px] font-semibold text-[#2F6A3B]">
+                <span className="block text-[10px] font-semibold text-[#2B6436]">
                   지원금·혜택
                 </span>
                 <span className="block text-base leading-tight font-extrabold text-[#1E4A28] tabular-nums">
@@ -86,10 +88,10 @@ export default function BlogListPage() {
               </Link>
               <Link
                 href="/#events"
-                className="min-w-[76px] rounded-xl border border-[#C0DAEC] bg-white/80 px-3 py-2 text-center shadow-xs transition-colors hover:bg-white"
+                className="min-w-[76px] rounded-xl border border-[#B8D7ED] bg-[#ECF5FC] px-3 py-2 text-center shadow-xs transition-colors hover:bg-[#DFEFFA]"
               >
-                <span className="block text-[10px] font-semibold text-[#22628F]">
-                  행사·축제
+                <span className="block text-[10px] font-semibold text-[#1F5E8A]">
+                  교육·신청
                 </span>
                 <span className="block text-base leading-tight font-extrabold text-[#164262] tabular-nums">
                   {eventCount}건
@@ -97,12 +99,12 @@ export default function BlogListPage() {
               </Link>
               <Link
                 href="/blog"
-                className="min-w-[76px] rounded-xl border-2 border-[#64748B] bg-white px-3 py-2 text-center shadow-xs"
+                className="min-w-[76px] rounded-xl border-2 border-[#A8825E] bg-[#F7F1E9] px-3 py-2 text-center shadow-xs"
               >
-                <span className="block text-[10px] font-bold text-slate-700">
+                <span className="block text-[10px] font-bold text-[#6E4F35]">
                   블로그
                 </span>
-                <span className="block text-base leading-tight font-extrabold text-slate-900 tabular-nums">
+                <span className="block text-base leading-tight font-extrabold text-[#4E3520] tabular-nums">
                   {posts.length}건
                 </span>
               </Link>
@@ -119,7 +121,7 @@ export default function BlogListPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-5 sm:px-6 sm:py-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded-full bg-slate-500" />
+            <span className="h-4 w-1 rounded-full bg-[#9E7855]" />
             <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
               블로그 글
             </h2>
@@ -153,7 +155,7 @@ export default function BlogListPage() {
                   className={`block rounded-xl border px-4 py-3 shadow-[0_2px_10px_-6px_rgba(25,45,60,0.08)] transition-all duration-150 ${
                     outdated
                       ? "border-slate-300 bg-[#F1F3F5] hover:border-slate-400"
-                      : "border-[#CBD5E1] bg-white hover:border-[#85BBE0] hover:shadow-[0_6px_18px_-8px_rgba(45,118,168,0.18)]"
+                      : "border-[#DCC9B4] bg-[#FBF7F2] hover:border-[#C2A485] hover:shadow-[0_6px_18px_-8px_rgba(130,92,58,0.20)]"
                   }`}
                 >
                   {/* 1줄: 제목 (좌) / 만료 안내 + 작성일 (우) */}
@@ -191,7 +193,7 @@ export default function BlogListPage() {
 
                   {/* 3줄: 분류 · 태그 (작은 글씨) */}
                   <p className="mt-1 text-[11.5px] text-slate-500">
-                    <span className="font-semibold text-slate-600">
+                    <span className="font-semibold text-[#6E4F35]">
                       {post.category}
                     </span>
                     {post.tags.length > 0 && (

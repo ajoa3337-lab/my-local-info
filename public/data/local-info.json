@@ -242,6 +242,81 @@
       ],
       "summary": "어린이·청소년 교통비 환급 및 공유자전거 할인",
       "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002200&bnefType=all&svcId=641000000139"
+    },
+    {
+      "id": "sn-garden-2027-silver",
+      "name": "2027 성남시민농원 실버텃밭 모집 (2,140명)",
+      "category": "교육",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-15",
+      "location": "성남시 농업기술센터 도시원예팀",
+      "contact": "도시원예팀 031-729-4023",
+      "target": "성남시 거주 만 65세 이상 어르신 (1962.12.31. 이전 출생)",
+      "note": "무료(12㎡) · 방문접수 1.11~1.15(10~16시, 시민농원) · 경작 4.1~11.30 · 초과 시 전산추첨(1.22 발표)",
+      "regionTag": "성남시민",
+      "ageGroups": [
+        "70세이상",
+        "65세이상"
+      ],
+      "summary": "만 65세 이상 성남 어르신 무료 텃밭 분양",
+      "link": "https://www.seongnam.go.kr/apply"
+    },
+    {
+      "id": "sn-garden-2027-eco",
+      "name": "2027 성남시민농원 친환경텃밭 모집 (350명)",
+      "category": "교육",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-15",
+      "location": "성남시 농업기술센터 도시원예팀",
+      "contact": "도시원예팀 031-729-4023",
+      "target": "성남시 거주 세대주 (3무 농법·자원봉사 4시간 참여 가능)",
+      "note": "무료(12㎡) · 무화학비료·무화학농약·무비닐 · 방문접수 1.11~1.15 · 초과 시 추첨(1.22 발표)",
+      "regionTag": "성남시민",
+      "ageGroups": [
+        "70세이상",
+        "65세이상",
+        "60세이상",
+        "59세이하"
+      ],
+      "summary": "성남 세대주 대상 무료 친환경 텃밭 분양",
+      "link": "https://www.seongnam.go.kr/apply/lecture/step1?instiCode=INST_CITY_01&facilityId=O0828&facilityType=ONLINE_08"
+    },
+    {
+      "id": "sn-garden-2027-family",
+      "name": "2027 성남시민농원 다둥이텃밭 모집 (30명)",
+      "category": "교육",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-15",
+      "location": "성남시 농업기술센터 도시원예팀",
+      "contact": "도시원예팀 031-729-4023",
+      "target": "성남시 거주 18세 이하 자녀 2명 이상 가정 세대주",
+      "note": "무료(12㎡) · 방문접수 1.11~1.15(10~16시, 시민농원) · 경작 4.1~11.30 · 초과 시 전산추첨(1.22 발표)",
+      "regionTag": "성남시민",
+      "ageGroups": [
+        "59세이하"
+      ],
+      "summary": "다자녀 가정 세대주 대상 무료 텃밭 분양",
+      "link": "https://www.seongnam.go.kr/apply"
+    },
+    {
+      "id": "sn-garden-2027-veteran",
+      "name": "2027 성남시민농원 나라텃밭 모집 (30명)",
+      "category": "교육",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-15",
+      "location": "성남시 농업기술센터 도시원예팀",
+      "contact": "도시원예팀 031-729-4023",
+      "target": "성남시 거주 국가유공자 가정 세대주",
+      "note": "무료(12㎡) · 방문접수 1.11~1.15(10~16시, 시민농원) · 경작 4.1~11.30 · 초과 시 전산추첨(1.22 발표)",
+      "regionTag": "성남시민",
+      "ageGroups": [
+        "70세이상",
+        "65세이상",
+        "60세이상",
+        "59세이하"
+      ],
+      "summary": "국가유공자 가정 세대주 무료 텃밭 분양",
+      "link": "https://www.seongnam.go.kr/apply"
     }
   ]
 }

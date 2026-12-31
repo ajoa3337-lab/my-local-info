@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FeedbackBox from "@/components/FeedbackBox";
 import type { LocalInfoItem } from "@/lib/local-info";
 
 type RegionFilter = "전국민" | "경기도민" | "성남시민" | "서울시민" | null;
 type AgeFilter = "70세이상" | "65세이상" | "60세이상" | "59세이하" | null;
 type ActiveTab = "benefits" | "events";
+type EduSubFilter = "all" | "education" | "festival";
 
 // 날짜 보기 좋게 바꾸기 (예: 2026-04-05 → 2026.04.05)
 function formatPeriod(startDate: string, endDate: string): string {
@@ -147,7 +148,7 @@ function ContactReference({
   return <span className="font-medium text-slate-500">{label}</span>;
 }
 
-// 3줄 요약형 카드 (지원금·혜택: 연두 / 행사·축제: 하늘 / 만료: 회색 + 붉은 안내)
+// 3줄 요약형 카드 (지원금·혜택: 연두 / 교육·신청: 하늘 / 만료: 회색 + 붉은 안내)
 function CompactInfoCard({
   item,
   daysLeft,
@@ -194,6 +195,17 @@ function CompactInfoCard({
       {/* 1줄: 제목 + 핵심 내용 요약 (좌) / 기간 + D-Day 또는 만료 안내 (우) */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="flex min-w-0 flex-1 items-baseline gap-2">
+          {!isBenefit && (
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ring-inset ${
+                item.category === "교육"
+                  ? "bg-[#E2F0FB] text-[#1C5B87] ring-[#B8D7ED]"
+                  : "bg-[#E3F5F0] text-[#1B6B5A] ring-[#B4E0D4]"
+              }`}
+            >
+              {item.category === "교육" ? "교육·모집" : "행사·축제"}
+            </span>
+          )}
           <h3
             className={`shrink-0 text-[15px] font-bold tracking-tight ${
               expired ? "text-slate-700" : "text-slate-900"
@@ -281,8 +293,32 @@ export default function HomeInfoBoard({
   const [validOnly, setValidOnly] = useState(false);
   const [age, setAge] = useState<AgeFilter>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("benefits");
+  const [eduSubFilter, setEduSubFilter] = useState<EduSubFilter>("all");
   const [showExpiredBenefits, setShowExpiredBenefits] = useState(false);
   const [showExpiredEvents, setShowExpiredEvents] = useState(false);
+
+  // 상단 타이틀 배지(#benefits / #events) 클릭 및 타 페이지 이동 시 탭 즉시 전환
+  useEffect(() => {
+    const syncTabFromHash = () => {
+      if (window.location.hash === "#events") {
+        setActiveTab("events");
+      } else if (window.location.hash === "#benefits") {
+        setActiveTab("benefits");
+      }
+    };
+
+    const timer = window.setTimeout(syncTabFromHash, 0);
+    window.addEventListener("hashchange", syncTabFromHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("hashchange", syncTabFromHash);
+    };
+  }, []);
+
+  const handleSelectTab = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    window.history.replaceState(null, "", tab === "events" ? "#events" : "#benefits");
+  };
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -321,14 +357,30 @@ export default function HomeInfoBoard({
     return d !== null && d < 0;
   });
 
-  const activeEvents = filteredEvents.filter((item) => {
+  const activeEventsAll = filteredEvents.filter((item) => {
     const d = getDaysRemaining(item, today);
     return d === null || d >= 0;
   });
-  const expiredEvents = filteredEvents.filter((item) => {
+  const expiredEventsAll = filteredEvents.filter((item) => {
     const d = getDaysRemaining(item, today);
     return d !== null && d < 0;
   });
+
+  const eduOnlyActiveCount = activeEventsAll.filter(
+    (item) => item.category === "교육",
+  ).length;
+  const festivalOnlyActiveCount = activeEventsAll.filter(
+    (item) => item.category === "행사",
+  ).length;
+
+  const matchesEduSub = (item: LocalInfoItem) => {
+    if (eduSubFilter === "education") return item.category === "교육";
+    if (eduSubFilter === "festival") return item.category === "행사";
+    return true;
+  };
+
+  const activeEvents = activeEventsAll.filter(matchesEduSub);
+  const expiredEvents = expiredEventsAll.filter(matchesEduSub);
 
   const hasFilters =
     normalizedQuery.length > 0 || region !== null || validOnly || age !== null;
@@ -358,8 +410,8 @@ export default function HomeInfoBoard({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="지원금, 행사명, 기관, 대상 검색..."
-            aria-label="지원금 및 행사 검색"
+            placeholder="지원금, 교육·강좌명, 기관, 대상 검색..."
+            aria-label="지원금 및 교육·신청 검색"
             className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 pr-9 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#78B987] focus:bg-white focus:outline-none"
           />
           {query && (
@@ -457,17 +509,17 @@ export default function HomeInfoBoard({
         </div>
       </div>
 
-      {/* 본문 헤더 한 줄 배치: 좌측 "지원금·혜택 [유효 ?건]" / 우측 "행사·축제 [유효 ?건]" (클릭 즉시 전환) */}
+      {/* 본문 헤더 한 줄 배치: 좌측 "지원금·혜택 [유효 ?건]" / 우측 "교육·신청 [유효 ?건]" (클릭 즉시 전환) */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
         <button
           id="benefits"
           type="button"
-          onClick={() => setActiveTab("benefits")}
+          onClick={() => handleSelectTab("benefits")}
           aria-pressed={isBenefitsTab}
-          className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all ${
+          className={`flex scroll-mt-4 items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all ${
             isBenefitsTab
               ? "bg-[#EAF5EC] ring-1 ring-[#B8DBBD]"
-              : "opacity-75 hover:bg-white hover:opacity-100"
+              : "opacity-75 hover:bg-[#F2F9F3] hover:opacity-100"
           }`}
         >
           <span className="h-4 w-1 rounded-full bg-[#5AA86A]" />
@@ -482,28 +534,60 @@ export default function HomeInfoBoard({
         <button
           id="events"
           type="button"
-          onClick={() => setActiveTab("events")}
+          onClick={() => handleSelectTab("events")}
           aria-pressed={!isBenefitsTab}
-          className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all ${
+          className={`flex scroll-mt-4 items-center gap-2.5 rounded-xl px-3 py-1.5 transition-all ${
             !isBenefitsTab
               ? "bg-[#E6F2FA] ring-1 ring-[#B8D7ED]"
-              : "opacity-75 hover:bg-white hover:opacity-100"
+              : "opacity-75 hover:bg-[#F0F7FC] hover:opacity-100"
           }`}
         >
           <span className="h-4 w-1 rounded-full bg-[#3A84B5]" />
           <span className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-            행사·축제
+            교육·신청
           </span>
           <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#1E608D] ring-1 ring-inset ring-[#C1DFEF] tabular-nums">
-            유효 {activeEvents.length}건
+            유효 {activeEventsAll.length}건
           </span>
         </button>
       </div>
 
       {/* 선택된 카테고리의 3줄 요약 카드 목록 (스크롤 최소화!) */}
       <section
-        aria-label={isBenefitsTab ? "지원금·혜택 목록" : "행사·축제 목록"}
+        aria-label={isBenefitsTab ? "지원금·혜택 목록" : "교육·신청 목록"}
+        className="space-y-2.5"
       >
+        {/* 2단 소프트 탭: "교육·신청"을 눌렀을 때만 부드럽게 표시 */}
+        {!isBenefitsTab && (
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="교육·신청 세부 분류"
+          >
+            {(
+              [
+                { key: "all", label: `전체 ${activeEventsAll.length}` },
+                { key: "education", label: `교육·강좌 ${eduOnlyActiveCount}` },
+                { key: "festival", label: `행사·축제 ${festivalOnlyActiveCount}` },
+              ] as const
+            ).map((pill) => (
+              <button
+                key={pill.key}
+                type="button"
+                onClick={() => setEduSubFilter(pill.key)}
+                aria-pressed={eduSubFilter === pill.key}
+                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors ${
+                  eduSubFilter === pill.key
+                    ? "bg-[#1E608D] text-white shadow-xs"
+                    : "border border-[#C9DFEE] bg-white text-[#235F8A] hover:bg-[#EDF5FB]"
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         {currentActive.length > 0 ? (
           <div className="space-y-2.5">
             {currentActive.map((item) => (
@@ -519,7 +603,50 @@ export default function HomeInfoBoard({
           <div className="rounded-xl border border-dashed border-slate-300 bg-white/70 px-5 py-5 text-center text-sm text-slate-500">
             {isBenefitsTab
               ? "선택하신 조건에 맞는 유효한 지원금·혜택 정보가 없습니다."
-              : "현재 진행 중인 행사·축제가 없습니다."}
+              : eduSubFilter === "festival"
+                ? "현재 등록된 진행 중 행사·축제 공고가 없습니다."
+                : "선택하신 조건에 맞는 진행 중 교육·신청 공고가 없습니다."}
+          </div>
+        )}
+
+        {/* 교육·신청 공식 바로가기 바 (항상 부드럽게 노출) */}
+        {!isBenefitsTab && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DCE8F0] bg-[#F7FBFE] px-3.5 py-2.5 text-[11.5px]">
+            <span className="font-semibold text-slate-600">
+              성남시 공식 신청·공지:
+            </span>
+            <a
+              href="https://www.seongnam.go.kr/apply"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
+            >
+              통합예약 ↗
+            </a>
+            <a
+              href="https://sugang.seongnam.go.kr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
+            >
+              통합 수강신청(도서관 등) ↗
+            </a>
+            <a
+              href="https://learning.seongnam.go.kr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
+            >
+              배움숲(농업기술센터 등) ↗
+            </a>
+            <a
+              href="https://www.snart.or.kr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
+            >
+              성남아트센터 ↗
+            </a>
           </div>
         )}
 
@@ -533,7 +660,7 @@ export default function HomeInfoBoard({
               className="flex w-full items-center justify-between rounded-xl border border-slate-300/90 bg-[#EEF1F4] px-4 py-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-[#E4E8ED]"
             >
               <span>
-                지난 {isBenefitsTab ? "지원금·혜택" : "행사·축제"}{" "}
+                지난 {isBenefitsTab ? "지원금·혜택" : "교육·신청"}{" "}
                 {currentExpired.length}건{" "}
                 {showCurrentExpired ? "접기" : "펼쳐보기"}
               </span>

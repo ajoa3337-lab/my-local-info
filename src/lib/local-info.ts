@@ -5,7 +5,7 @@ import path from "node:path";
 export type LocalInfoItem = {
   id: string | number;
   name: string;
-  category: "행사" | "혜택";
+  category: "행사" | "교육" | "혜택";
   startDate: string;
   endDate: string;
   location: string;

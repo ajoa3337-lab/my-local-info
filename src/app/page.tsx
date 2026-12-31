@@ -21,7 +21,9 @@ export default function Home() {
     today,
   );
   const events = sortLocalInfoItems(
-    data.items.filter((item) => item.category === "행사"),
+    data.items.filter(
+      (item) => item.category === "행사" || item.category === "교육",
+    ),
     today,
   );
 
@@ -69,14 +71,14 @@ export default function Home() {
             </p>
           </div>
 
-          {/* 우측: 요약 배지 3개(지원금·혜택 / 행사·축제 / 블로그) + 우측 하단 업데이트 시각 */}
+          {/* 우측: 요약 배지 3개(지원금·혜택 / 교육·신청 / 블로그) + 우측 하단 업데이트 시각 */}
           <div className="flex flex-col items-start gap-2 sm:items-end">
             <div className="flex shrink-0 items-center gap-2">
               <a
                 href="#benefits"
-                className="min-w-[76px] rounded-xl border border-[#C3DFC7] bg-white/80 px-3 py-2 text-center shadow-xs transition-colors hover:bg-white"
+                className="min-w-[76px] rounded-xl border border-[#B8DBBD] bg-[#EEF7EF] px-3 py-2 text-center shadow-xs transition-colors hover:bg-[#E2F2E4]"
               >
-                <span className="block text-[10px] font-semibold text-[#2F6A3B]">
+                <span className="block text-[10px] font-semibold text-[#2B6436]">
                   지원금·혜택
                 </span>
                 <span className="block text-base leading-tight font-extrabold text-[#1E4A28] tabular-nums">
@@ -85,10 +87,10 @@ export default function Home() {
               </a>
               <a
                 href="#events"
-                className="min-w-[76px] rounded-xl border border-[#C0DAEC] bg-white/80 px-3 py-2 text-center shadow-xs transition-colors hover:bg-white"
+                className="min-w-[76px] rounded-xl border border-[#B8D7ED] bg-[#ECF5FC] px-3 py-2 text-center shadow-xs transition-colors hover:bg-[#DFEFFA]"
               >
-                <span className="block text-[10px] font-semibold text-[#22628F]">
-                  행사·축제
+                <span className="block text-[10px] font-semibold text-[#1F5E8A]">
+                  교육·신청
                 </span>
                 <span className="block text-base leading-tight font-extrabold text-[#164262] tabular-nums">
                   {events.length}건
@@ -96,12 +98,12 @@ export default function Home() {
               </a>
               <Link
                 href="/blog"
-                className="min-w-[76px] rounded-xl border border-[#CBD5E1] bg-white/80 px-3 py-2 text-center shadow-xs transition-colors hover:bg-white"
+                className="min-w-[76px] rounded-xl border border-[#DCC9B4] bg-[#F7F1E9] px-3 py-2 text-center shadow-xs transition-colors hover:bg-[#EFE5D8]"
               >
-                <span className="block text-[10px] font-semibold text-slate-600">
+                <span className="block text-[10px] font-semibold text-[#6E4F35]">
                   블로그
                 </span>
-                <span className="block text-base leading-tight font-extrabold text-slate-800 tabular-nums">
+                <span className="block text-base leading-tight font-extrabold text-[#4E3520] tabular-nums">
                   {postCount}건
                 </span>
               </Link>
