@@ -722,8 +722,9 @@ export default function HomeInfoBoard({
           )}
         </div>
 
-        {/* 두 선택 그룹 + 우측 "유효정보만"(연분홍 그라데이션) & "선택 초기화" */}
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        {/* 3개 그룹(검색 대상 / 연령 / 유효정보만·선택 초기화) 균형 분리 배치 */}
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          {/* 그룹 1: 검색 대상 */}
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-0.5 text-[11px] font-semibold text-slate-600">
               검색 대상 :
@@ -734,21 +735,24 @@ export default function HomeInfoBoard({
                 type="button"
                 onClick={() => setRegion((prev) => (prev === opt ? null : opt))}
                 aria-pressed={region === opt}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-all ${
                   region === opt
-                    ? "bg-[#3C8350] text-white shadow-xs"
-                    : "bg-[#EEF6F0] text-[#286336] hover:bg-[#DFEFE2]"
+                    ? "bg-[#3C8350] text-white shadow-xs ring-[#2F6A3B]"
+                    : "bg-[#EEF6F0] text-[#286336] ring-[#ECC1D0] hover:bg-[#DFEFE2]"
                 }`}
               >
                 {opt}
               </button>
             ))}
+          </div>
 
-            <span
-              className="mx-1 hidden h-4 w-px bg-slate-200 sm:inline-block"
-              aria-hidden="true"
-            />
+          <span
+            className="hidden h-4 w-px bg-slate-200 lg:inline-block"
+            aria-hidden="true"
+          />
 
+          {/* 그룹 2: 연령 */}
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-0.5 text-[11px] font-semibold text-slate-600">
               연령 :
             </span>
@@ -758,10 +762,10 @@ export default function HomeInfoBoard({
                 type="button"
                 onClick={() => setAge((prev) => (prev === opt ? null : opt))}
                 aria-pressed={age === opt}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-all ${
                   age === opt
-                    ? "bg-[#1E608D] text-white shadow-xs"
-                    : "bg-[#EBF4FB] text-[#1E608D] hover:bg-[#DAEBF7]"
+                    ? "bg-[#1E608D] text-white shadow-xs ring-[#174E73]"
+                    : "bg-[#EBF4FB] text-[#1E608D] ring-[#ECC1D0] hover:bg-[#DAEBF7]"
                 }`}
               >
                 {opt}
@@ -769,8 +773,13 @@ export default function HomeInfoBoard({
             ))}
           </div>
 
-          {/* 우측: 유효정보만(연분홍 그라데이션) + 선택 초기화 */}
-          <div className="flex shrink-0 items-center gap-2">
+          <span
+            className="hidden h-4 w-px bg-slate-200 lg:inline-block"
+            aria-hidden="true"
+          />
+
+          {/* 그룹 3: 유효정보만 + 선택 초기화 (동일 연분홍 그라데이션 톤 통일) */}
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={() => setValidOnly((prev) => !prev)}
@@ -793,10 +802,10 @@ export default function HomeInfoBoard({
                 setAge(null);
               }}
               disabled={!hasFilters}
-              className={`text-[11px] font-semibold underline underline-offset-2 transition-colors ${
+              className={`rounded-full bg-gradient-to-r from-[#FDEBF1] via-[#FADCE6] to-[#F5CDDB] px-3 py-1 text-xs font-bold text-[#8E3556] ring-1 ring-[#ECC1D0] transition-all ${
                 hasFilters
-                  ? "text-slate-600 hover:text-slate-900"
-                  : "cursor-default text-slate-300 no-underline"
+                  ? "hover:from-[#FBDDE7] hover:to-[#F1BFCF]"
+                  : "opacity-55"
               }`}
             >
               선택 초기화

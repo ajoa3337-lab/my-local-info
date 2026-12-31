@@ -231,10 +231,10 @@ export default function FeedbackStatusPage() {
                 key={status}
                 type="button"
                 onClick={() => setFilterStatus(status)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-all ${
                   filterStatus === status
-                    ? "bg-slate-800 text-white"
-                    : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100"
+                    ? "bg-slate-800 text-white ring-slate-800"
+                    : "bg-white text-slate-600 ring-[#ECC1D0] hover:bg-[#FDEBF1]"
                 }`}
               >
                 {status}
