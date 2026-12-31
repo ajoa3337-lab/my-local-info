@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "QjheDoW4kVjlm3m-Bh1fB1YeP7jg01LXIWpXtmvpggo",
+    other: {
+      "naver-site-verification": "da69b38a6124f62839165747a8d1aaa370b3a2e8",
+    },
   },
   openGraph: {
     type: "website",
