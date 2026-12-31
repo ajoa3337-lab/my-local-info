@@ -157,10 +157,10 @@ export default async function BlogPostPage({
         </div>
       </header>
 
-      {/* 블로그 상세 본문 */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-4 sm:px-6">
+      {/* 블로그 상세 본문 (스크롤 없이 한 화면에 편안하게 들어오도록 압축 배치) */}
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-3 sm:px-6">
         <article
-          className={`rounded-2xl border p-5 shadow-[0_4px_18px_-8px_rgba(30,55,75,0.10)] sm:p-6 ${
+          className={`rounded-2xl border px-5 py-4 shadow-[0_4px_18px_-8px_rgba(30,55,75,0.10)] sm:px-6 sm:py-4 ${
             outdated
               ? "border-slate-300 border-t-4 border-t-slate-400 bg-[#F8F9FA]"
               : "border-[#DCC9B4] border-t-4 border-t-[#9E7855] bg-[#FDFBF8]"
@@ -186,7 +186,7 @@ export default async function BlogPostPage({
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               {post.title}
             </h1>
@@ -198,17 +198,17 @@ export default async function BlogPostPage({
           </div>
 
           {post.summary && (
-            <p className="mt-2 text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+            <p className="mt-1 text-sm leading-snug text-slate-500">
               {post.summary}
             </p>
           )}
 
           {post.tags.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {post.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600"
+                  className="rounded-md bg-slate-100 px-2 py-0.5 text-[11.5px] font-medium text-slate-600"
                 >
                   #{tag}
                 </span>
@@ -216,27 +216,35 @@ export default async function BlogPostPage({
             </div>
           )}
 
-          <div className="mt-6 border-t border-slate-100 pt-6">
-            <div className="prose prose-slate max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-sky-600 prose-a:no-underline hover:prose-a:underline">
+          <div className="mt-3 border-t border-slate-100 pt-3">
+            <div className="prose prose-sm prose-slate max-w-none prose-p:my-2 prose-table:my-2.5 prose-th:py-1.5 prose-td:py-1.5 prose-headings:font-bold prose-headings:tracking-tight prose-a:text-sky-600 prose-a:no-underline hover:prose-a:underline sm:prose-base sm:prose-p:my-2 sm:prose-table:my-2.5 sm:prose-th:py-1.5 sm:prose-td:py-1.5">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {post.content}
               </ReactMarkdown>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
             <Link
               href="/blog"
-              className="inline-flex items-center justify-center rounded-xl border border-[#DCC9B4] bg-[#F7F1E9] px-4 py-2.5 text-sm font-semibold text-[#5C4028] transition-colors hover:bg-[#EFE5D8]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCC9B4] bg-[#F7F1E9] px-3.5 py-2 text-xs font-semibold text-[#5C4028] transition-colors hover:bg-[#EFE5D8] sm:text-sm"
             >
               ← 블로그 목록으로
             </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center rounded-xl bg-[#9E7855] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#846243]"
-            >
-              메인 페이지로 →
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/feedback#feedback-heading"
+                className="inline-flex items-center justify-center rounded-xl border border-[#ECC1D0] bg-gradient-to-r from-[#FDEBF1] via-[#FADCE6] to-[#F5CDDB] px-3.5 py-2 text-xs font-bold text-[#8E3556] transition-all hover:from-[#FBDDE7] hover:to-[#F1BFCF] sm:text-sm"
+              >
+                개선의견 남기기 →
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-xl bg-[#9E7855] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#846243] sm:text-sm"
+              >
+                메인 페이지로 →
+              </Link>
+            </div>
           </div>
         </article>
       </main>
@@ -259,6 +267,15 @@ export default async function BlogPostPage({
               <Link href="/feedback" className="hover:text-slate-900 hover:underline">
                 개선의견 현황
               </Link>
+              <a
+                href={`https://github.com/ajoa3337-lab/my-local-info/edit/main/src/content/posts/${slug}.md`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-[#6E4F35] hover:underline"
+                title="운영자 GitHub 계정으로 로그인된 경우에만 수정·저장할 수 있습니다"
+              >
+                운영자 수정 ↗
+              </a>
             </nav>
           </div>
           <p className="tabular-nums">
