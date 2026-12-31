@@ -991,55 +991,14 @@ export default function HomeInfoBoard({
           </div>
         )}
 
-        {/* 교육·신청 공식 바로가기 바 (항상 부드럽게 노출) */}
-        {!isBenefitsTab && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DCE8F0] bg-[#F7FBFE] px-3.5 py-2.5 text-[11.5px]">
-            <span className="font-semibold text-slate-600">
-              성남시 공식 신청·공지:
-            </span>
-            <a
-              href="https://www.seongnam.go.kr/apply"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
-            >
-              통합예약 ↗
-            </a>
-            <a
-              href="https://sugang.seongnam.go.kr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
-            >
-              통합 수강신청(도서관 등) ↗
-            </a>
-            <a
-              href="https://learning.seongnam.go.kr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
-            >
-              배움숲(농업기술센터 등) ↗
-            </a>
-            <a
-              href="https://www.snart.or.kr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-[#B8D7ED] bg-white px-2.5 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E8F3FB]"
-            >
-              성남아트센터 ↗
-            </a>
-          </div>
-        )}
-
-        {/* 매년 이맘때 열리는 성남시 교육 예고 (접어두기/펼쳐보기) */}
+        {/* 매년 이맘때 열리는 성남시 교육 예고 + 정예 공식 바로가기 2개 (접어두기/펼쳐보기) */}
         {!isBenefitsTab && (
           <div>
             <button
               type="button"
               onClick={() => setShowAnnualCalendar((prev) => !prev)}
               aria-expanded={showAnnualCalendar}
-              className="flex w-full items-center justify-between rounded-xl border border-[#C9DFEE] bg-[#F2F8FC] px-4 py-2.5 text-left text-xs font-semibold text-[#1C557E] transition-colors hover:bg-[#E7F2FA]"
+              className="flex w-full items-center justify-between rounded-xl border border-[#C9DFEE] bg-[#F2F8FC] px-4 py-2 text-left text-xs font-semibold text-[#1C557E] transition-colors hover:bg-[#E7F2FA]"
             >
               <span>
                 매년 이맘때 열리는 성남시 교육 예고 (2026년 실적 기준)
@@ -1049,11 +1008,11 @@ export default function HomeInfoBoard({
               </span>
             </button>
             {showAnnualCalendar && (
-              <div className="mt-2 space-y-2 rounded-xl border border-[#DCE8F0] bg-white p-4">
+              <div className="mt-2 space-y-2.5 rounded-xl border border-[#DCE8F0] bg-white p-3.5">
                 <p className="text-[11.5px] text-slate-500">
                   공공데이터포털의 성남시 농업기술센터 연간 교육 기록 기준 참고
-                  일정입니다. 실제 다음 모집 일정은 위 <strong>배움숲</strong>{" "}
-                  또는 <strong>통합예약</strong>에서 최종 확인해 주세요.
+                  일정입니다. 실제 모집 일정은 아래 공식 사이트에서 최종 확인해
+                  주세요.
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {ANNUAL_SEONGNAM_EDUCATION.map((group) => (
@@ -1071,6 +1030,27 @@ export default function HomeInfoBoard({
                       </ul>
                     </div>
                   ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 text-[11.5px]">
+                  <span className="font-semibold text-slate-600">
+                    바로 확인하기:
+                  </span>
+                  <a
+                    href="https://sugang.seongnam.go.kr/ilms/learning/officeList.do"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-[#B8D7ED] bg-[#F0F7FC] px-3 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E2F0FB]"
+                  >
+                    성남 평생학습강좌·도서관(244곳) ↗
+                  </a>
+                  <a
+                    href="https://www.snart.or.kr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-[#B8D7ED] bg-[#F0F7FC] px-3 py-1 font-semibold text-[#1E608D] transition-colors hover:bg-[#E2F0FB]"
+                  >
+                    성남아트센터(공연·전시) ↗
+                  </a>
                 </div>
               </div>
             )}
