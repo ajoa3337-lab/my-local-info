@@ -1,6 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// 공식 상세 조회 결과(인사이트 팝업에 로그인 없이 그대로 표시할 상세 내용)
+export type LocalInfoDetail = {
+  target?: string;
+  benefits?: string;
+  howToApply?: string;
+  documents?: string;
+  contacts?: string;
+  criteria?: string;
+  officialUpdatedAt?: string;
+};
+
 // 각 행사·혜택 항목의 정보 모양(타입) 정의
 export type LocalInfoItem = {
   id: string | number;
@@ -17,6 +28,7 @@ export type LocalInfoItem = {
   featured?: boolean;
   summary: string;
   description?: string;
+  detail?: LocalInfoDetail;
   link: string;
 };
 

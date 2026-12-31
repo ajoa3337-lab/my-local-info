@@ -2,6 +2,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const PUBLIC_DATA_ENDPOINT = "https://api.odcloud.kr/api/gov24/v3/serviceList";
+const PUBLIC_DETAIL_ENDPOINT =
+  "https://api.odcloud.kr/api/gov24/v3/serviceDetail";
+const GOV_DIRECT_DETAIL_PREFIX = "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/";
 const GEMINI_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 const DATA_FILE_PATH = path.join(
@@ -140,6 +143,36 @@ function extractJsonObject(text) {
 function cleanPhoneContact(rawPhone) {
   const cleaned = normalizeText(rawPhone).replace(/\|\|/g, " · ");
   return cleaned;
+}
+
+async function fetchServiceDetail(apiKey, svcId) {
+  const encodedKey = buildServiceKeyParam(apiKey);
+  const idStr = String(svcId ?? "").trim().padStart(12, "0");
+  const condKey = encodeURIComponent("[서비스ID::EQ]");
+  const url = `${PUBLIC_DETAIL_ENDPOINT}?page=1&perPage=1&returnType=JSON&cond${condKey}=${encodeURIComponent(idStr)}&serviceKey=${encodedKey}`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const row = Array.isArray(json.data) ? json.data[0] : null;
+    if (!row) return null;
+    const clean = (v) =>
+      String(v ?? "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\|\|/g, "\n")
+        .trim();
+    return {
+      target: clean(row["지원대상"]),
+      benefits: clean(row["지원내용"]),
+      howToApply: clean(row["신청방법"]),
+      documents: clean(row["구비서류"]),
+      contacts: clean(row["문의처"]),
+      criteria: clean(row["선정기준"]),
+      officialUpdatedAt: clean(row["수정일시"]),
+    };
+  } catch {
+    return null;
+  }
 }
 
 async function fetchByQuery(apiKey, query, perPage) {
@@ -364,7 +397,18 @@ async function main() {
       entry.label,
     );
 
-    const rawLink = normalizeText(processed.link || rawItem["상세조회URL"]);
+    const svcIdRaw = normalizeText(rawItem["서비스ID"]);
+    const detail = svcIdRaw
+      ? await fetchServiceDetail(publicDataApiKey, svcIdRaw)
+      : null;
+
+    // plus.gov.kr SPA 링크 대신 로그인 없이 상세가 바로 열리는 gov.kr 직통 링크 사용
+    const directGovLink =
+      svcIdRaw && /^\d+$/.test(svcIdRaw)
+        ? `${GOV_DIRECT_DETAIL_PREFIX}${svcIdRaw.padStart(12, "0")}`
+        : "";
+    const rawLink =
+      directGovLink || normalizeText(processed.link || rawItem["상세조회URL"]);
     const safeLink =
       rawLink.startsWith("http://") || rawLink.startsWith("https://")
         ? rawLink
@@ -421,6 +465,7 @@ async function main() {
       summary:
         normalizeText(processed.summary) ||
         normalizeText(rawItem["서비스목적요약"]),
+      ...(detail ? { detail } : {}),
       link: safeLink,
     };
 

@@ -230,17 +230,199 @@ function ShareButton({ item }: { item: LocalInfoItem }) {
   );
 }
 
+// 인사이트 상세보기 모달 (외부 로그인·목록 이동 없이 여기서 먼저 모든 공식 내용을 확인)
+function InfoDetailModal({
+  item,
+  today,
+  onClose,
+}: {
+  item: LocalInfoItem;
+  today: string;
+  onClose: () => void;
+}) {
+  const isBenefit = item.category === "혜택";
+  const daysLeft = getDaysRemaining(item, today);
+  const expired = daysLeft !== null && daysLeft < 0;
+  const statusBadge = getStatusBadge(item, today, daysLeft, expired);
+  const isSeoulOnly =
+    item.regionTag === "서울시민" ||
+    /서울특별시민만|서울시민만/.test(
+      `${item.location} ${item.target} ${item.note ?? ""}`,
+    );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
+  const d = item.detail;
+  const sections: Array<{ label: string; body: string }> = [
+    { label: "지원 대상", body: d?.target || item.target },
+    { label: "지원 내용", body: d?.benefits || item.summary },
+    { label: "신청 방법", body: d?.howToApply || "" },
+    { label: "구비 서류", body: d?.documents || "" },
+    { label: "선정 기준 · 주의사항", body: d?.criteria || item.note || "" },
+    {
+      label: "문의 · 연락처",
+      body: d?.contacts || item.contact || "공식 안내 페이지 참조",
+    },
+  ].filter((sec) => sec.body.trim().length > 0);
+
+  const headerBg = expired
+    ? "bg-[#EEF1F4] border-slate-200"
+    : isBenefit
+      ? "bg-[#EAF5EC] border-[#B8DBBD]"
+      : "bg-[#E6F2FA] border-[#B8D7ED]";
+
+  const primaryBtn = expired
+    ? "bg-slate-700 hover:bg-slate-800"
+    : isBenefit
+      ? "bg-[#2F6A3B] hover:bg-[#24542E]"
+      : "bg-[#1E608D] hover:bg-[#174E73]";
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-modal-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+      >
+        {/* 모달 상단 */}
+        <div className={`border-b px-5 py-4 ${headerBg}`}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                    isBenefit
+                      ? "bg-white text-[#286336] ring-1 ring-inset ring-[#B8DBBD]"
+                      : "bg-white text-[#1E608D] ring-1 ring-inset ring-[#B8D7ED]"
+                  }`}
+                >
+                  {isBenefit
+                    ? "지원금·혜택"
+                    : item.category === "교육"
+                      ? "교육·모집"
+                      : "행사·축제"}
+                </span>
+                {statusBadge && (
+                  <span className={statusBadge.className}>
+                    {statusBadge.label}
+                  </span>
+                )}
+                {isSeoulOnly && (
+                  <span className="rounded-full bg-[#FFF4DC] px-2 py-0.5 text-[10.5px] font-bold text-[#9A5B00] ring-1 ring-inset ring-[#F1D294]">
+                    서울특별시민만 대상
+                  </span>
+                )}
+              </div>
+              <h2
+                id="detail-modal-title"
+                className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl"
+              >
+                {item.name}
+              </h2>
+              <p className="mt-1 text-xs font-medium text-slate-600 tabular-nums">
+                {item.location} · 기간: {formatPeriod(item.startDate, item.endDate)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="상세 창 닫기"
+              className="shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-sm font-bold text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        {/* 모달 본문 */}
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-sm leading-relaxed text-slate-800">
+          <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+            <p>
+              로그인 없이 <strong>ajoa 소식통</strong> 안에서 공개된 공식 핵심
+              정보를 먼저 확인하실 수 있습니다.
+            </p>
+            <p className="mt-1 font-medium text-[#1E608D]">
+              {isBenefit
+                ? "※ 상세 조회는 로그인 없이 가능하며, 실제 온라인 신청 시 정부24 로그인이 필요합니다."
+                : "※ 공고 확인은 로그인 없이 가능하며, 실제 신청하기를 누르시면 해당 사이트에서 로그인이 필요합니다."}
+            </p>
+          </div>
+
+          {sections.map((sec) => (
+            <div key={sec.label} className="space-y-1">
+              <h3 className="text-xs font-extrabold tracking-tight text-slate-500">
+                {sec.label}
+              </h3>
+              <p className="whitespace-pre-line rounded-xl border border-slate-100 bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-slate-800">
+                {sec.body}
+              </p>
+            </div>
+          ))}
+
+          {d?.officialUpdatedAt && (
+            <p className="text-right text-[11px] text-slate-400 tabular-nums">
+              공식 데이터 기준일: {d.officialUpdatedAt.replaceAll("-", ".")}
+            </p>
+          )}
+        </div>
+
+        {/* 모달 하단 버튼 */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-[#F8FAFC] px-5 py-3">
+          <div className="flex items-center gap-2">
+            <ShareButton item={item} />
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+            >
+              닫기
+            </button>
+          </div>
+          {isExternalUrl(item.link) && (
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center rounded-lg px-4 py-1.5 text-xs font-bold text-white transition-colors ${primaryBtn}`}
+            >
+              {isBenefit ? "정부24 공식 상세 보기 ↗" : "공식 신청 페이지 ↗"}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // 3줄 요약형 카드 (지원금·혜택: 연두 / 교육·신청: 하늘 / 만료: 회색 + 붉은 안내)
 function CompactInfoCard({
   item,
   today,
   daysLeft,
   expired,
+  onOpenDetail,
 }: {
   item: LocalInfoItem;
   today: string;
   daysLeft: number | null;
   expired: boolean;
+  onOpenDetail: (item: LocalInfoItem) => void;
 }) {
   const isBenefit = item.category === "혜택";
   const statusBadge = getStatusBadge(item, today, daysLeft, expired);
@@ -334,16 +516,13 @@ function CompactInfoCard({
 
         <div className="flex shrink-0 items-center gap-1.5">
           <ShareButton item={item} />
-          {isExternalUrl(item.link) && (
-            <a
-              href={item.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${actionBtnTheme}`}
-            >
-              신청·안내 ↗
-            </a>
-          )}
+          <button
+            type="button"
+            onClick={() => onOpenDetail(item)}
+            className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${actionBtnTheme}`}
+          >
+            신청·안내
+          </button>
         </div>
       </div>
 
@@ -387,6 +566,7 @@ export default function HomeInfoBoard({
   const [showExpiredBenefits, setShowExpiredBenefits] = useState(false);
   const [showExpiredEvents, setShowExpiredEvents] = useState(false);
   const [showAnnualCalendar, setShowAnnualCalendar] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<LocalInfoItem | null>(null);
 
   // 이달의 핵심 3선 (featured: true 우선, 최대 3건)
   const featuredItems = useMemo(() => {
@@ -637,12 +817,11 @@ export default function HomeInfoBoard({
                 false,
               );
               return (
-                <a
+                <button
                   key={`featured-${String(item.id)}`}
-                  href={isExternalUrl(item.link) ? item.link : isBenefit ? "#benefits" : "#events"}
-                  target={isExternalUrl(item.link) ? "_blank" : undefined}
-                  rel={isExternalUrl(item.link) ? "noopener noreferrer" : undefined}
-                  className={`flex flex-col justify-between rounded-xl border p-3 transition-all hover:shadow-xs ${
+                  type="button"
+                  onClick={() => setSelectedItem(item)}
+                  className={`flex flex-col justify-between rounded-xl border p-3 text-left transition-all hover:shadow-xs ${
                     isBenefit
                       ? "border-[#B8DBBD] bg-[#F2F9F3] hover:border-[#8BC796]"
                       : "border-[#B8D7ED] bg-[#F0F7FC] hover:border-[#85BBE0]"
@@ -669,9 +848,9 @@ export default function HomeInfoBoard({
                     </p>
                   </div>
                   <p className="mt-1.5 text-[11px] font-semibold text-slate-500">
-                    {item.location} · 자세히 ↗
+                    {item.location} · 자세히 보기
                   </p>
-                </a>
+                </button>
               );
             })}
           </div>
@@ -766,6 +945,7 @@ export default function HomeInfoBoard({
                 today={today}
                 daysLeft={getDaysRemaining(item, today)}
                 expired={false}
+                onOpenDetail={setSelectedItem}
               />
             ))}
           </div>
@@ -890,6 +1070,7 @@ export default function HomeInfoBoard({
                     today={today}
                     daysLeft={getDaysRemaining(item, today)}
                     expired
+                    onOpenDetail={setSelectedItem}
                   />
                 ))}
               </div>
@@ -900,6 +1081,15 @@ export default function HomeInfoBoard({
 
       {/* 개선의견(안) 접수창 */}
       <FeedbackBox />
+
+      {/* 인사이트 상세보기 모달 */}
+      {selectedItem && (
+        <InfoDetailModal
+          item={selectedItem}
+          today={today}
+          onClose={() => setSelectedItem(null)}
+        />
+      )}
     </div>
   );
 }
