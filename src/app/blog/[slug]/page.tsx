@@ -156,9 +156,9 @@ export default async function BlogPostPage({
       </header>
 
       {/* 블로그 상세 본문 */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-4 sm:px-6">
         <article
-          className={`rounded-2xl border p-5 shadow-[0_6px_24px_-8px_rgba(30,55,75,0.10)] sm:p-8 ${
+          className={`rounded-2xl border p-5 shadow-[0_4px_18px_-8px_rgba(30,55,75,0.10)] sm:p-6 ${
             outdated
               ? "border-slate-300 border-t-4 border-t-slate-400 bg-[#F8F9FA]"
               : "border-[#DCC9B4] border-t-4 border-t-[#9E7855] bg-[#FDFBF8]"

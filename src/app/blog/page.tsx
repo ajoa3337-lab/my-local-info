@@ -148,7 +148,7 @@ export default function BlogListPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-1.5">
             {posts.map((post) => {
               const outdated = isPostOutdated(post, today);
 
@@ -156,22 +156,22 @@ export default function BlogListPage() {
                 <Link
                   key={post.slug}
                   href={`/blog/${post.slug}`}
-                  className={`block rounded-xl border px-4 py-3 shadow-[0_2px_10px_-6px_rgba(25,45,60,0.08)] transition-all duration-150 ${
+                  className={`block rounded-xl border px-3.5 py-2 leading-snug shadow-[0_1px_6px_-4px_rgba(25,45,60,0.08)] transition-all duration-150 ${
                     outdated
                       ? "border-slate-300 bg-[#F1F3F5] hover:border-slate-400"
                       : "border-[#DCC9B4] bg-[#FBF7F2] hover:border-[#C2A485] hover:shadow-[0_6px_18px_-8px_rgba(130,92,58,0.20)]"
                   }`}
                 >
                   {/* 1줄: 제목 (좌) / 만료 안내 + 작성일 (우) */}
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <h3
-                      className={`min-w-0 truncate text-[15px] font-bold tracking-tight ${
+                      className={`min-w-0 truncate text-[14.5px] font-bold tracking-tight ${
                         outdated ? "text-slate-700" : "text-slate-900"
                       }`}
                     >
                       {post.title}
                     </h3>
-                    <div className="flex shrink-0 items-center gap-2 text-[11.5px] tabular-nums">
+                    <div className="flex shrink-0 items-center gap-2 text-[11px] tabular-nums">
                       {outdated && (
                         <span className="font-bold text-red-600">
                           최신 정보 확인 요망
@@ -190,13 +190,13 @@ export default function BlogListPage() {
 
                   {/* 2줄: 한 줄 핵심 요약 */}
                   {post.summary && (
-                    <p className="mt-1 truncate text-[13px] text-slate-700">
+                    <p className="mt-0.5 truncate text-[12.5px] text-slate-700">
                       {post.summary}
                     </p>
                   )}
 
                   {/* 3줄: 분류 · 태그 (작은 글씨) */}
-                  <p className="mt-1 text-[11.5px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-500">
                     <span className="font-semibold text-[#6E4F35]">
                       {post.category}
                     </span>

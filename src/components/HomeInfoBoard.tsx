@@ -451,93 +451,95 @@ function CompactInfoCard({
 
   return (
     <article
-      className={`rounded-xl border px-4 py-3 shadow-[0_2px_10px_-6px_rgba(25,45,60,0.08)] transition-all duration-150 ${cardTheme}`}
+      className={`rounded-xl border px-3.5 py-2 shadow-[0_1px_6px_-4px_rgba(25,45,60,0.08)] transition-all duration-150 ${cardTheme}`}
     >
-      {/* 1줄: 제목 + 핵심 내용 요약(모바일 2줄 허용) / 상태 배지 + 기간 */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:flex-nowrap">
-          {!isBenefit && (
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ring-inset ${
-                item.category === "교육"
-                  ? "bg-[#E2F0FB] text-[#1C5B87] ring-[#B8D7ED]"
-                  : "bg-[#E3F5F0] text-[#1B6B5A] ring-[#B4E0D4]"
+      {/* 좌측 3줄 안내 / 우측 상태·기간 + 공유·신청 버튼 — 컴팩트하고 가독성 있는 2열 배치 */}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        {/* 좌측: 3줄 (제목+요약 / 주관+연락처 / 참조) */}
+        <div className="min-w-0 flex-1 space-y-0.5 leading-snug">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:flex-nowrap">
+            {!isBenefit && (
+              <span
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ring-1 ring-inset ${
+                  item.category === "교육"
+                    ? "bg-[#E2F0FB] text-[#1C5B87] ring-[#B8D7ED]"
+                    : "bg-[#E3F5F0] text-[#1B6B5A] ring-[#B4E0D4]"
+                }`}
+              >
+                {item.category === "교육" ? "교육·모집" : "행사·축제"}
+              </span>
+            )}
+            <h3
+              className={`shrink-0 text-[14.5px] font-bold tracking-tight ${
+                expired ? "text-slate-700" : "text-slate-900"
               }`}
             >
-              {item.category === "교육" ? "교육·모집" : "행사·축제"}
+              {item.name}
+            </h3>
+            {isSeoulOnly && (
+              <span className="shrink-0 rounded-full bg-[#FFF4DC] px-1.5 py-0.5 text-[10px] font-bold text-[#9A5B00] ring-1 ring-inset ring-[#F1D294]">
+                서울특별시민만 대상
+              </span>
+            )}
+            <span className="line-clamp-2 text-[12.5px] text-slate-600 sm:line-clamp-none sm:truncate">
+              {item.summary}
             </span>
-          )}
-          <h3
-            className={`shrink-0 text-[15px] font-bold tracking-tight ${
-              expired ? "text-slate-700" : "text-slate-900"
-            }`}
-          >
-            {item.name}
-          </h3>
-          {isSeoulOnly && (
-            <span className="shrink-0 rounded-full bg-[#FFF4DC] px-2 py-0.5 text-[10.5px] font-bold text-[#9A5B00] ring-1 ring-inset ring-[#F1D294]">
-              서울특별시민만 대상
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-slate-700">
+            <span>
+              <strong className="font-semibold text-slate-800">{orgLabel}:</strong>{" "}
+              {item.location}
             </span>
-          )}
-          <span className="line-clamp-2 text-[13px] text-slate-600 sm:line-clamp-none sm:truncate">
-            {item.summary}
-          </span>
+            <span className="text-slate-300" aria-hidden="true">
+              |
+            </span>
+            <span>
+              <strong className="font-semibold text-slate-800">연락처:</strong>{" "}
+              <ContactReference item={item} />
+            </span>
+          </div>
+
+          <p className="line-clamp-1 text-[11px] text-slate-500">
+            <span className="font-semibold text-slate-600">참조:</span>{" "}
+            {extraNote}
+          </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 text-[11.5px] tabular-nums">
-          {statusBadge && (
+        {/* 우측: 2줄 (상태+날짜 / 공유+신청·안내) */}
+        <div className="flex shrink-0 flex-row items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center sm:gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+            {statusBadge && (
+              <button
+                type="button"
+                onClick={() => onOpenDetail(item)}
+                title="상세 안내 보기"
+                className={`cursor-pointer transition-opacity hover:opacity-80 ${statusBadge.className}`}
+              >
+                {statusBadge.label}
+              </button>
+            )}
+            <span
+              className={`font-medium ${
+                expired ? "text-slate-500" : "text-slate-700"
+              }`}
+            >
+              {formatPeriod(item.startDate, item.endDate)}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ShareButton item={item} />
             <button
               type="button"
               onClick={() => onOpenDetail(item)}
-              title="상세 안내 보기"
-              className={`cursor-pointer transition-opacity hover:opacity-80 ${statusBadge.className}`}
+              className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${actionBtnTheme}`}
             >
-              {statusBadge.label}
+              신청·안내
             </button>
-          )}
-          <span
-            className={`font-medium ${
-              expired ? "text-slate-500" : "text-slate-700"
-            }`}
-          >
-            {formatPeriod(item.startDate, item.endDate)}
-          </span>
+          </div>
         </div>
       </div>
-
-      {/* 2줄: 주관 기관·연락처 (좌) / 공유 + 명확한 신청·안내 버튼 (우) */}
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-slate-700">
-          <span>
-            <strong className="font-semibold text-slate-800">{orgLabel}:</strong>{" "}
-            {item.location}
-          </span>
-          <span className="text-slate-300" aria-hidden="true">
-            |
-          </span>
-          <span>
-            <strong className="font-semibold text-slate-800">연락처:</strong>{" "}
-            <ContactReference item={item} />
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          <ShareButton item={item} />
-          <button
-            type="button"
-            onClick={() => onOpenDetail(item)}
-            className={`inline-flex items-center rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${actionBtnTheme}`}
-          >
-            신청·안내
-          </button>
-        </div>
-      </div>
-
-      {/* 3줄: 대상·지역·제외/제한/주의사항 */}
-      <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-500">
-        <span className="font-semibold text-slate-600">참조:</span>{" "}
-        {extraNote}
-      </p>
     </article>
   );
 }
@@ -608,10 +610,19 @@ export default function HomeInfoBoard({
     window.history.replaceState(null, "", tab === "events" ? "#events" : "#benefits");
   };
 
+  const featuredIds = useMemo(
+    () => new Set(featuredItems.map((item) => String(item.id))),
+    [featuredItems],
+  );
+
   const normalizedQuery = query.trim().toLowerCase();
+  const hasFilters =
+    normalizedQuery.length > 0 || region !== null || validOnly || age !== null;
 
   const applyFilters = (list: LocalInfoItem[]) => {
     const matched = list.filter((item) => {
+      // 필터가 없는 기본 화면에서는 상단 "오늘 핵심추천 3선" 중복 표시 제거
+      if (!hasFilters && featuredIds.has(String(item.id))) return false;
       if (!matchesRegion(item, region)) return false;
       if (!matchesAge(item, age)) return false;
       const daysLeft = getDaysRemaining(item, today);
@@ -628,12 +639,12 @@ export default function HomeInfoBoard({
   const filteredBenefits = useMemo(
     () => applyFilters(benefits),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [benefits, region, validOnly, age, normalizedQuery, today],
+    [benefits, region, validOnly, age, normalizedQuery, today, featuredIds, hasFilters],
   );
   const filteredEvents = useMemo(
     () => applyFilters(events),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [events, region, validOnly, age, normalizedQuery, today],
+    [events, region, validOnly, age, normalizedQuery, today, featuredIds, hasFilters],
   );
 
   const activeBenefits = filteredBenefits.filter((item) => {
@@ -670,9 +681,6 @@ export default function HomeInfoBoard({
   const activeEvents = activeEventsAll.filter(matchesEduSub);
   const expiredEvents = expiredEventsAll.filter(matchesEduSub);
 
-  const hasFilters =
-    normalizedQuery.length > 0 || region !== null || validOnly || age !== null;
-
   const isBenefitsTab = activeTab === "benefits";
   const currentActive = isBenefitsTab ? activeBenefits : activeEvents;
   const currentExpired = isBenefitsTab ? expiredBenefits : expiredEvents;
@@ -688,9 +696,9 @@ export default function HomeInfoBoard({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* 검색창 + 2그룹 조회 범위 선택 (AND 조건) */}
-      <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.06)]">
+      <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.06)]">
         {/* 검색어 직접 입력 */}
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -797,13 +805,13 @@ export default function HomeInfoBoard({
         </div>
       </div>
 
-      {/* 오늘 핵심추천 3선 */}
+      {/* 오늘 핵심추천 3선 (3줄 컴팩트 구성 + 우측 상단 "자세히" 버튼) */}
       {featuredItems.length > 0 && (
         <section
           aria-label="오늘 핵심추천 3선"
-          className="rounded-2xl border border-[#DCE5EA] bg-white p-3.5 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.05)]"
+          className="rounded-2xl border border-[#DCE5EA] bg-white px-3.5 py-2.5 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.05)]"
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-1 rounded-full bg-[#E57399]" />
               <h2 className="text-xs font-extrabold tracking-tight text-slate-900 sm:text-sm">
@@ -811,7 +819,7 @@ export default function HomeInfoBoard({
               </h2>
             </div>
             <span className="text-[11px] text-slate-500">
-              놓치면 아까운 대표 정보
+              추천 항목은 아래 목록에서 중복 제외됩니다
             </span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -823,19 +831,23 @@ export default function HomeInfoBoard({
                 getDaysRemaining(item, today),
                 false,
               );
+              const detailBtnTheme = isBenefit
+                ? "bg-[#2F6A3B] text-white"
+                : "bg-[#1E608D] text-white";
               return (
                 <button
                   key={`featured-${String(item.id)}`}
                   type="button"
                   onClick={() => setSelectedItem(item)}
-                  className={`flex flex-col justify-between rounded-xl border p-3 text-left transition-all hover:shadow-xs ${
+                  className={`flex cursor-pointer flex-col justify-start rounded-xl border px-3 py-2 text-left leading-snug transition-all hover:shadow-xs ${
                     isBenefit
                       ? "border-[#B8DBBD] bg-[#F2F9F3] hover:border-[#8BC796]"
                       : "border-[#B8D7ED] bg-[#F0F7FC] hover:border-[#85BBE0]"
                   }`}
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  {/* 1줄: 구분·상태 (좌) / "자세히" 버튼 (우) */}
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1">
                       <span
                         className={`text-[10px] font-bold ${
                           isBenefit ? "text-[#2B6436]" : "text-[#1F5E8A]"
@@ -847,15 +859,19 @@ export default function HomeInfoBoard({
                         <span className={badge.className}>{badge.label}</span>
                       )}
                     </div>
-                    <p className="mt-1 line-clamp-1 text-[13px] font-bold text-slate-900">
-                      {item.name}
-                    </p>
-                    <p className="mt-0.5 line-clamp-1 text-[11.5px] text-slate-600">
-                      {item.summary}
-                    </p>
+                    <span
+                      className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${detailBtnTheme}`}
+                    >
+                      자세히
+                    </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] font-semibold text-slate-500">
-                    {item.location} · 자세히 보기
+                  {/* 2줄: 제목 */}
+                  <p className="mt-1 line-clamp-1 text-[13px] font-bold text-slate-900">
+                    {item.name}
+                  </p>
+                  {/* 3줄: 핵심 한 줄 요약 */}
+                  <p className="mt-0.5 line-clamp-1 text-[11.5px] text-slate-600">
+                    {item.summary}
                   </p>
                 </button>
               );
@@ -865,7 +881,7 @@ export default function HomeInfoBoard({
       )}
 
       {/* 본문 헤더 한 줄 배치: 좌측 "지원금·혜택 [유효 ?건]" / 우측 "교육·신청 [유효 ?건]" (클릭 즉시 전환) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
         <button
           id="benefits"
           type="button"
@@ -944,7 +960,7 @@ export default function HomeInfoBoard({
         )}
 
         {currentActive.length > 0 ? (
-          <div className="space-y-2.5">
+          <div className="space-y-1.5">
             {currentActive.map((item) => (
               <CompactInfoCard
                 key={String(item.id)}

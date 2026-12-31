@@ -222,7 +222,7 @@ export default function FeedbackStatusPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-5 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-3 px-5 py-4 sm:px-6 sm:py-5">
         {/* 상태 필터 버튼 + 새로고침 */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -277,12 +277,12 @@ export default function FeedbackStatusPage() {
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-bold text-slate-600">
-                <th className="w-28 px-4 py-3">요구일</th>
-                <th className="w-28 px-3 py-3">분류</th>
-                <th className="px-3 py-3">요구 내용</th>
-                <th className="w-24 px-3 py-3 text-center">반영여부</th>
-                <th className="w-28 px-3 py-3">반영일</th>
-                <th className="px-4 py-3">반영 내용</th>
+                <th className="w-28 px-4 py-2">요구일</th>
+                <th className="w-28 px-3 py-2">분류</th>
+                <th className="px-3 py-2">요구 내용</th>
+                <th className="w-24 px-3 py-2 text-center">반영여부</th>
+                <th className="w-28 px-3 py-2">반영일</th>
+                <th className="px-4 py-2">반영 내용</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -307,22 +307,22 @@ export default function FeedbackStatusPage() {
               ) : (
                 visibleEntries.map((entry) => (
                   <tr key={entry.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 text-xs text-slate-600 tabular-nums">
+                    <td className="px-4 py-2 text-xs text-slate-600 tabular-nums">
                       {entry.requestedAt}
                     </td>
-                    <td className="px-3 py-3 text-xs font-semibold text-slate-700">
+                    <td className="px-3 py-2 text-xs font-semibold text-slate-700">
                       {entry.category}
                     </td>
-                    <td className="px-3 py-3 text-[13px] font-medium whitespace-pre-line text-slate-900">
+                    <td className="px-3 py-2 text-[13px] font-medium whitespace-pre-line text-slate-900">
                       {entry.content}
                     </td>
-                    <td className="px-3 py-3 text-center">
+                    <td className="px-3 py-2 text-center">
                       <StatusBadge status={entry.status} />
                     </td>
-                    <td className="px-3 py-3 text-xs whitespace-nowrap text-slate-600 tabular-nums">
+                    <td className="px-3 py-2 text-xs whitespace-nowrap text-slate-600 tabular-nums">
                       {entry.appliedAt}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
+                    <td className="px-4 py-2 text-xs text-slate-600">
                       {entry.note}
                     </td>
                   </tr>

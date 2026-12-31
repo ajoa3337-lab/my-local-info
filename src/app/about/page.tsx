@@ -35,8 +35,8 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-6 sm:px-6">
-        <article className="space-y-6 rounded-2xl border border-[#C3DFC7] border-t-4 border-t-[#5AA86A] bg-white p-6 shadow-[0_6px_24px_-8px_rgba(30,55,75,0.10)] sm:p-8">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-4 sm:px-6">
+        <article className="space-y-4 rounded-2xl border border-[#C3DFC7] border-t-4 border-t-[#5AA86A] bg-white p-5 shadow-[0_4px_18px_-8px_rgba(30,55,75,0.10)] sm:p-6">
           <div>
             <span className="inline-flex items-center rounded-full bg-[#EAF5EC] px-2.5 py-0.5 text-xs font-bold text-[#286336] ring-1 ring-inset ring-[#C0E1C6]">
               운영 안내
