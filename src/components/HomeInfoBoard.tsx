@@ -486,7 +486,14 @@ function CompactInfoCard({
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 text-[11.5px] tabular-nums">
           {statusBadge && (
-            <span className={statusBadge.className}>{statusBadge.label}</span>
+            <button
+              type="button"
+              onClick={() => onOpenDetail(item)}
+              title="상세 안내 보기"
+              className={`cursor-pointer transition-opacity hover:opacity-80 ${statusBadge.className}`}
+            >
+              {statusBadge.label}
+            </button>
           )}
           <span
             className={`font-medium ${
@@ -790,17 +797,17 @@ export default function HomeInfoBoard({
         </div>
       </div>
 
-      {/* 이달의 핵심 3선 */}
+      {/* 오늘 핵심추천 3선 */}
       {featuredItems.length > 0 && (
         <section
-          aria-label="이달의 핵심 정보 3선"
+          aria-label="오늘 핵심추천 3선"
           className="rounded-2xl border border-[#DCE5EA] bg-white p-3.5 shadow-[0_2px_10px_-4px_rgba(15,41,74,0.05)]"
         >
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-1 rounded-full bg-[#E57399]" />
               <h2 className="text-xs font-extrabold tracking-tight text-slate-900 sm:text-sm">
-                이달의 핵심 3선
+                오늘 핵심추천 3선
               </h2>
             </div>
             <span className="text-[11px] text-slate-500">
