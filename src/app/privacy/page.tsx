@@ -97,8 +97,10 @@ export default function PrivacyPage() {
               4. 방문 통계 및 방침 변경 안내
             </h2>
             <p className="text-sm leading-relaxed text-slate-700">
-              향후 서비스 개선을 위해 개인을 식별하지 않는 방문 통계 도구나
-              광고 서비스가 도입될 경우, 시행 전에 본 페이지를 통해 명확히
+              본 사이트는 방문자 수와 페이지 조회 수 등 기본 이용 통계를
+              확인하기 위해 쿠키나 개인 식별 정보를 저장하지 않는{" "}
+              <strong>Cloudflare Web Analytics</strong>를 사용합니다. 향후
+              광고 서비스 등이 도입될 경우, 시행 전에 본 페이지를 통해 명확히
               안내하고 업데이트하겠습니다.
             </p>
           </section>
