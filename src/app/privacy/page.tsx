@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     description:
       "ajoa 소식통의 개인정보 처리 원칙과 개선의견 접수 및 외부 링크 이용 안내입니다.",
     url: "/privacy/",
+    images: ["/og-image.jpg"],
   },
 };
 

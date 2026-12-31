@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     description:
       "성남시·경기도·서울시·전국민 생활 지원금과 혜택 정보를 쉽고 빠르게 정리하는 ajoa 소식통의 운영 원칙과 데이터 출처를 안내합니다.",
     url: "/about/",
+    images: ["/og-image.jpg"],
   },
 };
 

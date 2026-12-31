@@ -60,12 +60,14 @@ export async function generateMetadata({
       title: pageTitle,
       description: post.summary,
       url: pageUrl,
+      images: ["/og-image.jpg"],
       ...(post.date ? { publishedTime: post.date } : {}),
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: pageTitle,
       description: post.summary,
+      images: ["/og-image.jpg"],
     },
   };
 }

@@ -24,12 +24,14 @@ export const metadata: Metadata = {
     description:
       "관심사와 일상·자격증·생활 정보를 자유롭게 기록하는 ajoa 소식통 개인 블로그입니다.",
     url: "/blog/",
+    images: ["/og-image.jpg"],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "블로그 | ajoa 소식통",
     description:
       "관심사와 일상·자격증·생활 정보를 자유롭게 기록하는 ajoa 소식통 개인 블로그입니다.",
+    images: ["/og-image.jpg"],
   },
 };
 

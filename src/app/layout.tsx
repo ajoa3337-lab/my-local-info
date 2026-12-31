@@ -22,12 +22,21 @@ export const metadata: Metadata = {
     description:
       "성남시·경기도·서울시·전국민의 지원금·혜택 정보와 교육·신청 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
     url: "/",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1280,
+        height: 720,
+        alt: "ajoa 소식통 — 성남 · 경기 · 서울 · 전국민 생활 정보",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "ajoa 소식통 | 성남시 생활 정보",
     description:
       "성남시·경기도·서울시·전국민의 지원금·혜택 정보와 교육·신청 소식을 한눈에 확인하는 ajoa 소식통 생활 정보 블로그입니다.",
+    images: ["/og-image.jpg"],
   },
 };
 
