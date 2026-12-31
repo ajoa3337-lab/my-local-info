@@ -6,6 +6,11 @@
   --foreground: #222222;
 }
 
+/* 글자 크게(가+) 토글 활성화 시 전체 글자 크기 부드럽게 확대 */
+html[data-font-scale="large"] {
+  font-size: 112.5%;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

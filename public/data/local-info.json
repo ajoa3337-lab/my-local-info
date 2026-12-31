@@ -59,6 +59,7 @@
         "65세이상",
         "60세이상"
       ],
+      "featured": true,
       "summary": "대상포진 무료 예방접종 지원",
       "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001268&bnefType=all&svcId=378000000140"
     },
@@ -147,6 +148,9 @@
       "note": "중위소득 120% 이하, 재산 4억 이하, 산재·실업급여 등 중복 수급 불가",
       "regionTag": "성남시민",
       "ageGroups": [
+        "70세이상",
+        "65세이상",
+        "60세이상",
         "59세이하"
       ],
       "summary": "입원치료 및 건강검진 시 무급휴무일 생활급여 지원",
@@ -186,6 +190,7 @@
         "60세이상",
         "59세이하"
       ],
+      "featured": true,
       "summary": "어린이·임신부·어르신 대상 인플루엔자 예방접종 지원",
       "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=749131&bnefType=all&svcId=135200000115"
     },
@@ -221,7 +226,9 @@
       "regionTag": "서울시민",
       "ageGroups": [
         "70세이상",
-        "65세이상"
+        "65세이상",
+        "60세이상",
+        "59세이하"
       ],
       "summary": "건강취약계층 맞춤형 방문건강관리 지원",
       "link": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001621&bnefType=all&svcId=611000000115"
@@ -258,6 +265,7 @@
         "70세이상",
         "65세이상"
       ],
+      "featured": true,
       "summary": "만 65세 이상 성남 어르신 무료 텃밭 분양",
       "link": "https://www.seongnam.go.kr/apply"
     },

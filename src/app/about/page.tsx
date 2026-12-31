@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SecondaryHeaderNav from "@/components/SecondaryHeaderNav";
 
 export const metadata: Metadata = {
   title: "사이트 소개 | ajoa 소식통",
@@ -23,19 +24,14 @@ export default function AboutPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F7F8]">
       <header className="border-b border-[#D1E5E3] bg-gradient-to-r from-[#DCF0DE] via-[#E5F2EC] to-[#D6ECF9] text-[#1C383B]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-5 py-3.5 sm:px-6">
           <Link
             href="/"
             className="text-base font-extrabold tracking-tight text-[#163438] hover:opacity-85 sm:text-lg"
           >
             ajoa 소식통
           </Link>
-          <Link
-            href="/"
-            className="rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-semibold text-[#1C383B] transition-colors hover:bg-white"
-          >
-            ← 홈으로
-          </Link>
+          <SecondaryHeaderNav />
         </div>
       </header>
 

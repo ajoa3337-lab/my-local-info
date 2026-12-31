@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import SecondaryHeaderNav from "@/components/SecondaryHeaderNav";
 import {
   formatUpdatedAt,
   getLatestUpdatedIso,
@@ -143,21 +144,14 @@ export default async function BlogPostPage({
       />
       {/* 상단 연두색 → 하늘색 그라데이션 헤더 */}
       <header className="border-b border-[#D1E5E3] bg-gradient-to-r from-[#DCF0DE] via-[#E5F2EC] to-[#D6ECF9] text-[#1C383B]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-5 py-3.5 sm:px-6">
           <Link
             href="/"
             className="text-base font-extrabold tracking-tight text-[#163438] hover:opacity-85 sm:text-lg"
           >
             ajoa 소식통
           </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/blog"
-              className="rounded-full border border-[#DCC9B4] bg-[#F7F1E9] px-3 py-1 text-xs font-semibold text-[#5C4028] transition-colors hover:bg-[#EFE5D8]"
-            >
-              ← 블로그 목록
-            </Link>
-          </div>
+          <SecondaryHeaderNav active="blog" />
         </div>
       </header>
 

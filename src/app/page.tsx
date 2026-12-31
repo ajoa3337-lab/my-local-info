@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FontScaleToggle from "@/components/FontScaleToggle";
 import HomeInfoBoard from "@/components/HomeInfoBoard";
 import {
   formatUpdatedAt,
@@ -109,9 +110,12 @@ export default function Home() {
               </Link>
             </div>
 
-            <p className="text-[11px] font-medium text-[#3B5C61] tabular-nums">
-              업데이트 <time dateTime={latestUpdatedIso}>{updatedText}</time>
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-[11px] font-medium text-[#3B5C61] tabular-nums">
+                업데이트 <time dateTime={latestUpdatedIso}>{updatedText}</time>
+              </p>
+              <FontScaleToggle />
+            </div>
           </div>
         </div>
       </header>

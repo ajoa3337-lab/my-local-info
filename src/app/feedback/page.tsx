@@ -6,6 +6,7 @@ import FeedbackBox, {
   GOOGLE_FORM_VIEW_URL,
   type FeedbackEntry,
 } from "@/components/FeedbackBox";
+import SecondaryHeaderNav from "@/components/SecondaryHeaderNav";
 
 // 연결된 Google 시트 읽기 전용 CSV 주소 (방문자는 보기만 가능, 수정/삭제 불가)
 const GOOGLE_SHEET_CSV_URL =
@@ -207,21 +208,16 @@ export default function FeedbackStatusPage() {
               반영하겠습니다.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <SecondaryHeaderNav />
             <a
               href={GOOGLE_FORM_VIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-fit shrink-0 rounded-full bg-[#2F6A3B] px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#24542E]"
+              className="w-fit shrink-0 rounded-full bg-[#2F6A3B] px-3.5 py-1 text-xs font-bold text-white transition-colors hover:bg-[#24542E]"
             >
-              의견 작성하기 ↗
+              구글 폼 열기 ↗
             </a>
-            <Link
-              href="/"
-              className="w-fit shrink-0 rounded-full border border-white/80 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[#1C383B] transition-colors hover:bg-white"
-            >
-              ← 홈으로
-            </Link>
           </div>
         </div>
       </header>
