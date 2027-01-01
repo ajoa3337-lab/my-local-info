@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DailyHealingBoard from "@/components/DailyHealingBoard";
 import FontScaleToggle from "@/components/FontScaleToggle";
 import {
   formatUpdatedAt,
@@ -12,7 +13,7 @@ import { getAllPosts, isPostOutdated } from "@/lib/posts";
 export const metadata: Metadata = {
   title: "블로그 | ajoa 소식통",
   description:
-    "관심사와 일상·자격증·생활 정보를 자유롭게 기록하는 ajoa 소식통 개인 블로그입니다.",
+    "성남시 야탑동 새벽 5시 기준 오늘의 하늘·날씨·절기·제철·문화 처방·옷차림·삶의 여정과 기록을 나누는 ajoa 소식통 블로그입니다.",
   alternates: {
     canonical: "/blog/",
   },
@@ -63,7 +64,7 @@ export default function BlogListPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DEC9B3] bg-[#F7F1E9] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E4F35]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#9E7855]" />
-              개인 기록 · 관심사 블로그
+              오늘의 하루 노트 · 블로그
             </span>
             <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#163438] sm:text-4xl">
               <Link href="/" className="hover:opacity-85">
@@ -71,7 +72,7 @@ export default function BlogListPage() {
               </Link>
             </h1>
             <p className="mt-1 text-sm font-medium text-[#36565C]">
-              관심사와 일상·자격증·생활 이야기를 자유롭게 기록하는 공간입니다.
+              하늘·절기·날씨·제철·문화 처방·옷차림·삶의 여정을 매일 새벽 5시에 전해 드립니다.
             </p>
           </div>
 
@@ -123,22 +124,25 @@ export default function BlogListPage() {
         </div>
       </header>
 
-      {/* 본문: 홈과 통일된 3줄 요약형 블로그 글 목록 */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-5 sm:px-6 sm:py-6">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded-full bg-[#9E7855]" />
-            <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-              블로그 글
-            </h2>
+      {/* 본문: 5개 그룹 오늘의 하루 노트 + 기존 블로그 글 목록 */}
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-5 py-4 sm:px-6 sm:py-5">
+        <DailyHealingBoard initialDateStr={today} />
+
+        <section aria-label="기록 및 큐레이션 글">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="h-4 w-1 rounded-full bg-[#9E7855]" />
+              <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                기록 · 큐레이션 글
+              </h2>
+            </div>
+            <Link
+              href="/"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline"
+            >
+              ← 홈으로 돌아가기
+            </Link>
           </div>
-          <Link
-            href="/"
-            className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline"
-          >
-            ← 홈으로 돌아가기
-          </Link>
-        </div>
 
         {posts.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
@@ -214,6 +218,7 @@ export default function BlogListPage() {
             })}
           </div>
         )}
+        </section>
       </main>
 
       {/* 슬림 푸터 */}
