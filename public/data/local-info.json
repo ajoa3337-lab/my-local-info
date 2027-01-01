@@ -1,7 +1,7 @@
 {
   "region": "성남시",
   "source": "공공데이터포털 (data.go.kr)",
-  "lastUpdated": "2027-01-01T07:29:41+09:00",
+  "lastUpdated": "2027-01-02T07:28:27+09:00",
   "items": [
     {
       "id": 105100000001,
@@ -507,6 +507,35 @@
         "officialUpdatedAt": "2026-04-23"
       },
       "link": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/135200000082"
+    },
+    {
+      "id": 378000000158,
+      "name": "성남사랑상품권 지역화폐",
+      "category": "혜택",
+      "startDate": "2027-01-02",
+      "endDate": "상시",
+      "location": "경기도 성남시",
+      "contact": "지역경제상권과/031-729-2593",
+      "target": "성남사랑상품권 사용자",
+      "note": "",
+      "regionTag": "성남시민",
+      "ageGroups": [
+        "70세이상",
+        "65세이상",
+        "60세이상",
+        "59세이하"
+      ],
+      "summary": "성남사랑상품권 구매 시 할인 혜택 제공",
+      "detail": {
+        "target": "○ 성남사랑상품권 사용자",
+        "benefits": "○ 성남사랑상품권 구매 시 할인판매",
+        "howToApply": "○ 온라인 신청 \n - 지역상품권 chak을 통한 온라인 구매\n\n○ 방문 신청\n - 관내 농협, 신협, 새마을금고 방문구매",
+        "documents": "해당없음",
+        "contacts": "지역경제상권과/031-729-2593",
+        "criteria": "",
+        "officialUpdatedAt": "2026-11-02"
+      },
+      "link": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/378000000158"
     }
   ]
 }
